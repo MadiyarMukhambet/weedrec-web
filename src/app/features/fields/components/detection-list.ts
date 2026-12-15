@@ -1,4 +1,5 @@
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatButton } from '@angular/material/button';
@@ -15,6 +16,7 @@ import { infestationLevel, totalDensity } from '../../../shared/utils/infestatio
 @Component({
   selector: 'app-detection-list',
   imports: [
+    RouterLink,
     DatePipe,
     DecimalPipe,
     PercentPipe,

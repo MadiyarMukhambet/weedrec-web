@@ -5,9 +5,11 @@ import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { FieldsStore } from '../state/fields.store';
+import { TreatmentTask } from '../../../shared/models/treatment-task';
 import { DetectionList } from '../components/detection-list';
 import { TaskBoard } from '../components/task-board';
 import { TaskForm } from '../components/task-form';
+import { TreatmentSuggestions } from '../components/treatment-suggestions';
 import { InfestationBadge } from '../../../shared/ui/infestation-badge';
 import { Spinner } from '../../../shared/ui/spinner';
 import { ErrorMessage } from '../../../shared/ui/error-message';
@@ -24,6 +26,7 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
     DetectionList,
     TaskBoard,
     TaskForm,
+    TreatmentSuggestions,
     InfestationBadge,
     Spinner,
     ErrorMessage,
@@ -69,6 +72,12 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
     }
 
     <h2>Treatment plan</h2>
+    @if (store.overview().status === 'success' && store.tasks().status === 'success') {
+      <app-treatment-suggestions
+        [suggestions]="store.suggestions()"
+        (plan)="store.planSuggestion($event)"
+      />
+    }
     <app-task-form (create)="store.addTask($event)" />
     @switch (store.tasks().status) {
       @case ('loading') {
@@ -80,6 +89,7 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
       @case ('success') {
         <app-task-board
           [tasks]="taskList()"
+          [canDelete]="canDelete"
           (statusChange)="store.changeStatus($event.task, $event.status)"
           (remove)="store.deleteTask($event)"
         />
@@ -113,6 +123,9 @@ export class FieldDetailPage implements OnInit {
 
   /** Route param :id, bound automatically by withComponentInputBinding(). */
   readonly id = input.required<string>();
+
+  /** Arrow function keeps `this` bound when the board calls it. */
+  protected readonly canDelete = (task: TreatmentTask) => this.store.canDelete(task);
 
   protected readonly taskList = computed(() => {
     const state = this.store.tasks();

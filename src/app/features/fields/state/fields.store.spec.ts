@@ -8,15 +8,30 @@ import { NotificationService } from '../../../core/notifications/notification.se
 import { AuthService } from '../../../core/auth/auth.service';
 import { Detection } from '../../../shared/models/detection';
 import { TreatmentTask } from '../../../shared/models/treatment-task';
+import { Weed } from '../../../shared/models/weed';
 
 describe('FieldsStore', () => {
+  const agronomistUser = { id: 'u1', name: 'Aigerim', role: 'agronomist' } as const;
+  const farmerUser = { id: 'u2', name: 'Nurlan', role: 'farmer' } as const;
   const field = { id: 'f1', name: 'North', crop: 'wheat', areaHa: 100, ownerId: 'u2' };
-  const weed = {
+  const weed: Weed = {
     id: 'oat',
     name: 'Wild oat',
     latinName: 'Avena fatua',
     type: 'monocot',
     lifecycle: 'annual',
+    harmfulness: 'high',
+    threshold: 5,
+    identification: [],
+    control: [
+      {
+        kind: 'chemical',
+        action: 'Cereal graminicide',
+        details: '',
+        timing: '',
+        cropGroup: 'grain',
+      },
+    ],
   };
   const oldScan: Detection = {
     id: 'd1',
@@ -39,10 +54,11 @@ describe('FieldsStore', () => {
     title: 'Spray',
     status: 'todo',
     priority: 'high',
+    createdBy: agronomistUser,
   };
 
   let api: Record<keyof FieldsApi, ReturnType<typeof vi.fn>>;
-  let notifications: { push: ReturnType<typeof vi.fn> };
+  let notifications: { push: ReturnType<typeof vi.fn>; send: ReturnType<typeof vi.fn> };
   let auth: {
     currentUser: ReturnType<typeof signal>;
     isAgronomist: ReturnType<typeof signal<boolean>>;
@@ -56,12 +72,17 @@ describe('FieldsStore', () => {
       getDetections: vi.fn(() => of([oldScan, newScan])),
       verifyDetection: vi.fn((id) => of({ ...newScan, id, verified: true })),
       getTasks: vi.fn(() => of([task])),
-      createTask: vi.fn((fieldId, t) => of({ ...t, id: 't2', fieldId, status: 'todo' })),
+      createTask: vi.fn((fieldId, t, createdBy) =>
+        of({ ...t, id: 't2', fieldId, status: 'todo', createdBy }),
+      ),
       updateTask: vi.fn((id, changes) => of({ ...task, id, ...changes })),
       deleteTask: vi.fn(() => of(undefined)),
     };
-    notifications = { push: vi.fn() };
-    auth = { currentUser: signal({ id: 'u2' }), isAgronomist: signal(agronomist) };
+    notifications = { push: vi.fn(), send: vi.fn() };
+    auth = {
+      currentUser: signal(agronomist ? agronomistUser : farmerUser),
+      isAgronomist: signal(agronomist),
+    };
     TestBed.configureTestingModule({
       providers: [
         FieldsStore,
@@ -120,8 +141,67 @@ describe('FieldsStore', () => {
       'Spray',
       'Herbicide',
     ]);
-    expect(api.createTask).toHaveBeenCalledWith('f1', { title: 'Herbicide', priority: 'medium' });
+    expect(api.createTask).toHaveBeenCalledWith(
+      'f1',
+      { title: 'Herbicide', priority: 'medium' },
+      agronomistUser,
+    );
     expect(store.saving()).toBe(false);
+  });
+
+  it('suggests a treatment from the latest scan and turns it into a task', async () => {
+    const store = setup(false);
+    await store.openField('f1');
+
+    // latest scan: 32 plants/m² of wild oat, threshold 5 → 6.4×
+    const [suggestion] = store.suggestions();
+    expect(suggestion.method.action).toBe('Cereal graminicide');
+    expect(suggestion.ratio).toBe(6.4);
+    expect(suggestion.priority).toBe('high');
+
+    await store.planSuggestion(suggestion);
+    expect(api.createTask).toHaveBeenCalledWith(
+      'f1',
+      expect.objectContaining({ title: 'Cereal graminicide: Wild oat', priority: 'high' }),
+      farmerUser,
+    );
+    // already planned → no longer suggested
+    expect(store.suggestions()).toEqual([]);
+  });
+
+  it('notifies the field owner when an agronomist plans a treatment', async () => {
+    const store = setup(true);
+    await store.openField('f1');
+    await store.addTask({ title: 'Herbicide', priority: 'high' });
+    expect(notifications.send).toHaveBeenCalledWith(
+      'u2',
+      'Agronomist Aigerim planned "Herbicide" on North',
+    );
+  });
+
+  it('reports a completed treatment back to the agronomist who planned it', async () => {
+    const store = setup(false);
+    await store.openField('f1');
+    await store.changeStatus(task, 'done');
+    expect(notifications.send).toHaveBeenCalledWith(
+      'u1',
+      'Farmer Nurlan completed "Spray" on North',
+    );
+  });
+
+  it('does not let a farmer delete a treatment planned by an agronomist', async () => {
+    const store = setup(false);
+    const own: TreatmentTask = { ...task, id: 't9', createdBy: farmerUser };
+    expect(store.canDelete(task)).toBe(false);
+    expect(store.canDelete(own)).toBe(true);
+
+    await store.openField('f1');
+    await store.deleteTask(task);
+    expect(api.deleteTask).not.toHaveBeenCalled();
+  });
+
+  it('lets an agronomist delete any treatment', () => {
+    expect(setup(true).canDelete(task)).toBe(true);
   });
 
   it('switches to the error state when fields cannot be loaded', async () => {

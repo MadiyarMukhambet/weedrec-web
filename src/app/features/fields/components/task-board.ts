@@ -29,6 +29,8 @@ export class TaskBoard {
   readonly tasks = input.required<TreatmentTask[]>();
   readonly statusChange = output<{ task: TreatmentTask; status: TaskStatus }>();
   readonly remove = output<TreatmentTask>();
+  /** Permission check supplied by the container (the presenter knows nothing about roles). */
+  readonly canDelete = input<(task: TreatmentTask) => boolean>(() => true);
 
   protected readonly statuses = TASK_STATUSES;
 
@@ -39,7 +41,7 @@ export class TaskBoard {
       ...s,
       tasks: this.tasks()
         .filter((t) => t.status === s.value)
-        .map((t) => ({ task: t, due: dueStatus(t, today) })),
+        .map((t) => ({ task: t, due: dueStatus(t, today), canDelete: this.canDelete()(t) })),
     }));
   });
 

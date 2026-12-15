@@ -72,3 +72,10 @@
   max-width: 160px;
   flex-shrink: 0;
 }
+.weeds a {
+  color: inherit;
+  text-decoration: underline dotted;
+  &:hover {
+    color: var(--mat-sys-primary);
+  }
+}

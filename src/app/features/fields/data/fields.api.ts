@@ -45,11 +45,16 @@ export class FieldsApi {
     return this.http.get<TreatmentTask[]>(`${this.baseUrl}/tasks`, { params: { fieldId } });
   }
 
-  createTask(fieldId: string, task: NewTreatmentTask): Observable<TreatmentTask> {
+  createTask(
+    fieldId: string,
+    task: NewTreatmentTask,
+    createdBy: TreatmentTask['createdBy'],
+  ): Observable<TreatmentTask> {
     return this.http.post<TreatmentTask>(`${this.baseUrl}/tasks`, {
       ...task,
       fieldId,
       status: 'todo',
+      createdBy,
     });
   }
 

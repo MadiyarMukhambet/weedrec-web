@@ -4,8 +4,16 @@ import { of, throwError } from 'rxjs';
 import { DashboardStore } from './dashboard.store';
 import { DashboardApi, DashboardData } from '../data/dashboard.api';
 import { AuthService } from '../../../core/auth/auth.service';
+import { Weed } from '../../../shared/models/weed';
 
 describe('DashboardStore', () => {
+  const author = { id: 'u1', name: 'Aigerim', role: 'agronomist' } as const;
+  const ref: Pick<Weed, 'harmfulness' | 'threshold' | 'identification' | 'control'> = {
+    harmfulness: 'high',
+    threshold: 5,
+    identification: [],
+    control: [],
+  };
   const data: DashboardData = {
     fields: [
       { id: 'f1', name: 'North', crop: 'wheat', areaHa: 100, ownerId: 'u2' },
@@ -19,6 +27,7 @@ describe('DashboardStore', () => {
         latinName: 'Avena fatua',
         type: 'monocot',
         lifecycle: 'annual',
+        ...ref,
       },
       {
         id: 'thistle',
@@ -26,6 +35,7 @@ describe('DashboardStore', () => {
         latinName: 'Cirsium arvense',
         type: 'dicot',
         lifecycle: 'perennial',
+        ...ref,
       },
     ],
     detections: [
@@ -62,6 +72,7 @@ describe('DashboardStore', () => {
       {
         id: 'a',
         fieldId: 'f1',
+        createdBy: author,
         title: 'Late',
         status: 'todo',
         priority: 'high',
@@ -70,6 +81,7 @@ describe('DashboardStore', () => {
       {
         id: 'b',
         fieldId: 'f2',
+        createdBy: author,
         title: 'Soon',
         status: 'in-progress',
         priority: 'low',
@@ -78,12 +90,20 @@ describe('DashboardStore', () => {
       {
         id: 'c',
         fieldId: 'f1',
+        createdBy: author,
         title: 'Late but done',
         status: 'done',
         priority: 'low',
         dueDate: '2026-12-01',
       },
-      { id: 'd', fieldId: 'f2', title: 'No date', status: 'todo', priority: 'low' },
+      {
+        id: 'd',
+        fieldId: 'f2',
+        createdBy: author,
+        title: 'No date',
+        status: 'todo',
+        priority: 'low',
+      },
     ],
   };
 

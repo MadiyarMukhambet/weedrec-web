@@ -14,6 +14,11 @@ import {
   latestDetection,
   totalDensity,
 } from '../../../shared/utils/infestation';
+import { TreatmentSuggestion, suggestTreatments } from '../../../shared/utils/recommendation';
+import { toIsoDate } from '../../../shared/utils/due-date';
+
+/** Days between a suggestion and the proposed treatment deadline. */
+const SUGGESTED_DUE_IN_DAYS = 5;
 
 /** Everything the field list needs, loaded together. */
 export interface FieldsOverview {
@@ -53,6 +58,14 @@ export class FieldsStore {
   /** Only agronomists may confirm model results. */
   readonly canVerify = this.auth.isAgronomist;
 
+  /**
+   * The agronomist decides, the farmer executes: a farmer can move any treatment on the board
+   * but cannot delete one that was planned by an agronomist.
+   */
+  canDelete(task: TreatmentTask): boolean {
+    return this.auth.isAgronomist() || task.createdBy.role !== 'agronomist';
+  }
+
   private readonly data = computed<FieldsOverview>(() => {
     const s = this._overview();
     return s.status === 'success' ? s.data : { fields: [], detections: [], weeds: [] };
@@ -85,6 +98,25 @@ export class FieldsStore {
       .detections.filter((d) => d.fieldId === this._selectedFieldId())
       .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt)),
   );
+
+  /**
+   * Decision support: treatments proposed from the LATEST scan of the selected field.
+   * Species already covered by an open treatment task are not suggested again.
+   */
+  readonly suggestions = computed<TreatmentSuggestion[]>(() => {
+    const field = this.selectedField();
+    const latest = latestDetection(this.selectedDetections());
+    if (!field || !latest) return [];
+
+    const tasks = this._tasks();
+    const openTitles =
+      tasks.status === 'success'
+        ? tasks.data.filter((t) => t.status !== 'done').map((t) => t.title)
+        : [];
+    return suggestTreatments(latest, this.weedsById(), field.crop).filter(
+      (s) => !openTitles.includes(suggestionTitle(s)),
+    );
+  });
 
   /** Agronomists see every field; farmers only their own. */
   async loadFields(): Promise<void> {
@@ -134,8 +166,14 @@ export class FieldsStore {
       ...o,
       detections: o.detections.map((d) => (d.id === updated.id ? updated : d)),
     }));
-    const field = this.data().fields.find((f) => f.id === detection.fieldId);
+    const field = this.fieldById(detection.fieldId);
     this.notifications.push(`Detection on ${field?.name ?? 'field'} verified`);
+    if (field) {
+      this.notifications.send(
+        field.ownerId,
+        `${this.actor()} verified the latest scan of ${field.name}`,
+      );
+    }
   }
 
   async loadTasks(): Promise<void> {
@@ -152,11 +190,32 @@ export class FieldsStore {
 
   async addTask(newTask: NewTreatmentTask): Promise<void> {
     const fieldId = this._selectedFieldId();
-    if (!fieldId) return;
+    const user = this.auth.currentUser();
+    if (!fieldId || !user) return;
 
-    const created = await this.track(this.api.createTask(fieldId, newTask));
+    const createdBy = { id: user.id, name: user.name, role: user.role };
+    const created = await this.track(this.api.createTask(fieldId, newTask, createdBy));
     this.updateTaskList((tasks) => [...tasks, created]);
     this.notifications.push(`Treatment "${created.title}" planned`);
+
+    const field = this.fieldById(fieldId);
+    if (field) {
+      this.notifications.send(
+        field.ownerId,
+        `${this.actor()} planned "${created.title}" on ${field.name}`,
+      );
+    }
+  }
+
+  /** Turns a suggestion into a real treatment task with a deadline. */
+  async planSuggestion(suggestion: TreatmentSuggestion): Promise<void> {
+    const due = new Date();
+    due.setDate(due.getDate() + SUGGESTED_DUE_IN_DAYS);
+    await this.addTask({
+      title: suggestionTitle(suggestion),
+      priority: suggestion.priority,
+      dueDate: toIsoDate(due),
+    });
   }
 
   async changeStatus(task: TreatmentTask, status: TaskStatus): Promise<void> {
@@ -164,12 +223,31 @@ export class FieldsStore {
     this.updateTaskList((tasks) => tasks.map((t) => (t.id === updated.id ? updated : t)));
     if (status === 'done') {
       this.notifications.push(`Treatment "${task.title}" completed`);
+      const field = this.fieldById(task.fieldId);
+      // Report back to whoever planned it (e.g. the agronomist)
+      this.notifications.send(
+        task.createdBy.id,
+        `${this.actor()} completed "${task.title}"${field ? ' on ' + field.name : ''}`,
+      );
     }
   }
 
   async deleteTask(task: TreatmentTask): Promise<void> {
+    // The UI hides the button; the store enforces the rule as well.
+    if (!this.canDelete(task)) return;
     await this.track(this.api.deleteTask(task.id));
     this.updateTaskList((tasks) => tasks.filter((t) => t.id !== task.id));
+  }
+
+  private fieldById(id: string): Field | undefined {
+    return this.data().fields.find((f) => f.id === id);
+  }
+
+  /** "Agronomist Aigerim Seitkali" — used in messages to other users. */
+  private actor(): string {
+    const user = this.auth.currentUser();
+    if (!user) return 'Someone';
+    return `${user.role === 'agronomist' ? 'Agronomist' : 'Farmer'} ${user.name}`;
   }
 
   /** Runs a write request while counting it as pending. */
@@ -192,4 +270,9 @@ export class FieldsStore {
     const state = this._tasks();
     if (state.status === 'success') this._tasks.set(success(fn(state.data)));
   }
+}
+
+/** Task title for a suggestion, e.g. "Graminicide spray: Wild oat". */
+export function suggestionTitle(s: TreatmentSuggestion): string {
+  return `${s.method.action}: ${s.weed.name}`;
 }

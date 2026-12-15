@@ -11,9 +11,20 @@
           <mat-card-content>
             <div class="top">
               <span class="title">{{ task.title }}</span>
-              <button mat-icon-button (click)="remove.emit(task)" aria-label="Delete task">
-                <mat-icon>delete</mat-icon>
-              </button>
+              @if (item.canDelete) {
+                <button mat-icon-button (click)="remove.emit(task)" aria-label="Delete task">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              } @else {
+                <mat-icon class="lock" title="Planned by an agronomist">lock</mat-icon>
+              }
+            </div>
+            <div class="author" [class.agronomist]="task.createdBy.role === 'agronomist'">
+              <mat-icon>{{
+                task.createdBy.role === 'agronomist' ? 'verified_user' : 'person'
+              }}</mat-icon>
+              {{ task.createdBy.role === 'agronomist' ? 'Assigned by' : 'Added by' }}
+              {{ task.createdBy.name }}
             </div>
             @if (task.dueDate) {
               <div class="due" [class]="item.due">

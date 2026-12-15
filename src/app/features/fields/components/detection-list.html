@@ -36,7 +36,7 @@
             @let weed = weeds().get(w.weedId);
             <tr>
               <td>
-                {{ weed?.name ?? w.weedId }}
+                <a [routerLink]="['/weeds', w.weedId]">{{ weed?.name ?? w.weedId }}</a>
                 <span class="latin">{{ weed?.latinName }}</span>
               </td>
               <td class="num" [class.low-confidence]="w.confidence < 0.75">

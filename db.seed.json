@@ -33,84 +33,406 @@
       "name": "Wild oat",
       "latinName": "Avena fatua",
       "type": "monocot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "high",
+      "threshold": 5,
+      "identification": [
+        "Membranous ligule, no auricles",
+        "Leaves twist counter-clockwise",
+        "Open panicle with long bent awns"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Selective graminicide for cereals (e.g. clodinafop, pinoxaden).",
+          "timing": "2–3 leaves to early tillering of the weed",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Any graminicide registered for the crop (e.g. quizalofop, clethodim) — safe for broadleaf crops.",
+          "timing": "2–6 leaves of the weed",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "agronomic",
+          "action": "Clean seed and rotation",
+          "details": "Certified seed, rotation with broadleaf crops, later sowing after the first flush.",
+          "timing": "Season planning"
+        }
+      ]
     },
     {
       "id": "setaria_viridis",
       "name": "Green foxtail",
       "latinName": "Setaria viridis",
       "type": "monocot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "medium",
+      "threshold": 20,
+      "identification": [
+        "Ligule is a ring of hairs",
+        "Dense cylindrical bristly spike",
+        "Bristles are green"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Graminicide for cereals (e.g. fenoxaprop).",
+          "timing": "2–4 leaves of the weed",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Any graminicide registered for the crop (e.g. quizalofop, clethodim) — safe for broadleaf crops.",
+          "timing": "2–4 leaves of the weed",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "mechanical",
+          "action": "Inter-row cultivation",
+          "details": "Shallow cultivation between rows in row crops.",
+          "timing": "Weeds up to 4 leaves"
+        }
+      ]
     },
     {
       "id": "echinochloa_crus_galli",
       "name": "Barnyard grass",
       "latinName": "Echinochloa crus-galli",
       "type": "monocot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "high",
+      "threshold": 10,
+      "identification": [
+        "No ligule and no auricles",
+        "Flattened, often purple stem base",
+        "Panicle with coarse, often awned spikelets"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Graminicide registered for the crop (in corn — nicosulfuron).",
+          "timing": "2–5 leaves of the weed",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Any graminicide registered for the crop (e.g. quizalofop, clethodim) — safe for broadleaf crops.",
+          "timing": "2–5 leaves of the weed",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "mechanical",
+          "action": "Inter-row cultivation",
+          "details": "Cultivation in row crops before canopy closure.",
+          "timing": "Weeds up to 4 leaves"
+        }
+      ]
     },
     {
       "id": "elymus_repens",
       "name": "Couch grass",
       "latinName": "Elymus repens",
       "type": "monocot",
-      "lifecycle": "perennial"
+      "lifecycle": "perennial",
+      "harmfulness": "high",
+      "threshold": 15,
+      "identification": [
+        "White creeping rhizomes",
+        "Small clasping auricles",
+        "Flat two-rowed spike"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Stubble glyphosate",
+          "details": "Glyphosate on regrowth after harvest — kills roots and rhizomes before the next crop.",
+          "timing": "Autumn, active regrowth 10–20 cm"
+        },
+        {
+          "kind": "chemical",
+          "action": "Graminicide spray",
+          "details": "Any graminicide registered for the crop (e.g. quizalofop, clethodim) — safe for broadleaf crops.",
+          "timing": "3–5 leaves of the weed, increased dose",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "mechanical",
+          "action": "Repeated tillage",
+          "details": "Repeated shallow tillage cuts and exhausts the rhizomes.",
+          "timing": "After harvest, every 2–3 weeks"
+        }
+      ]
     },
     {
       "id": "cirsium_arvense",
       "name": "Creeping thistle",
       "latinName": "Cirsium arvense",
       "type": "dicot",
-      "lifecycle": "perennial"
+      "lifecycle": "perennial",
+      "harmfulness": "high",
+      "threshold": 2,
+      "identification": [
+        "Spiny, wavy leaf edges",
+        "Grows in patches from creeping roots",
+        "Small purple flower heads"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Auxin herbicide spray",
+          "details": "Clopyralid or MCPA in cereals.",
+          "timing": "Rosette to early stem extension",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Clopyralid spray",
+          "details": "Clopyralid where registered for the crop (e.g. rapeseed).",
+          "timing": "Rosette, before bolting",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "chemical",
+          "action": "Stubble glyphosate",
+          "details": "Glyphosate on regrowth after harvest — kills roots and rhizomes before the next crop.",
+          "timing": "Autumn, active regrowth 10–20 cm"
+        }
+      ]
     },
     {
       "id": "sonchus_arvensis",
       "name": "Perennial sow-thistle",
       "latinName": "Sonchus arvensis",
       "type": "dicot",
-      "lifecycle": "perennial"
+      "lifecycle": "perennial",
+      "harmfulness": "high",
+      "threshold": 3,
+      "identification": [
+        "Milky sap when broken",
+        "Yellow dandelion-like flower heads",
+        "Leaves clasp the stem, soft prickles"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Auxin herbicide spray",
+          "details": "Clopyralid, MCPA or 2,4-D in cereals.",
+          "timing": "Rosette stage",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Clopyralid spray",
+          "details": "Clopyralid where registered for the crop.",
+          "timing": "Rosette stage",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "chemical",
+          "action": "Stubble glyphosate",
+          "details": "Glyphosate on regrowth after harvest — kills roots and rhizomes before the next crop.",
+          "timing": "Autumn, active regrowth 10–20 cm"
+        }
+      ]
     },
     {
       "id": "convolvulus_arvensis",
       "name": "Field bindweed",
       "latinName": "Convolvulus arvensis",
       "type": "dicot",
-      "lifecycle": "perennial"
+      "lifecycle": "perennial",
+      "harmfulness": "high",
+      "threshold": 3,
+      "identification": [
+        "Arrow-shaped leaves",
+        "Twining stems climb the crop",
+        "White or pink funnel-shaped flowers"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Auxin herbicide spray",
+          "details": "Dicamba or 2,4-D in cereals.",
+          "timing": "Stems 15–30 cm, before flowering",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Stubble glyphosate",
+          "details": "Glyphosate on regrowth after harvest — kills roots and rhizomes before the next crop.",
+          "timing": "Autumn, active regrowth 10–20 cm"
+        },
+        {
+          "kind": "agronomic",
+          "action": "Competitive crop",
+          "details": "Dense sowing and early canopy closure reduce growth.",
+          "timing": "Season planning"
+        }
+      ]
     },
     {
       "id": "chenopodium_album",
       "name": "Common lambsquarters",
       "latinName": "Chenopodium album",
       "type": "dicot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "medium",
+      "threshold": 10,
+      "identification": [
+        "White mealy coating on young leaves",
+        "Diamond-shaped, toothed leaves",
+        "Grey-green appearance"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Broadleaf herbicide spray",
+          "details": "Sulfonylurea (e.g. tribenuron) or MCPA in cereals.",
+          "timing": "2–4 leaves of the weed",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Pre-emergence herbicide",
+          "details": "Soil-applied herbicide registered for the crop.",
+          "timing": "Before crop emergence",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "mechanical",
+          "action": "Harrowing",
+          "details": "Blind harrowing kills seedlings.",
+          "timing": "Cotyledon stage of the weed"
+        }
+      ]
     },
     {
       "id": "amaranthus_retroflexus",
       "name": "Redroot pigweed",
       "latinName": "Amaranthus retroflexus",
       "type": "dicot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "medium",
+      "threshold": 8,
+      "identification": ["Red or pink taproot", "Hairy stem", "Dense green bristly flower spikes"],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Broadleaf herbicide spray",
+          "details": "Dicamba or sulfonylurea in cereals and corn.",
+          "timing": "2–4 leaves of the weed",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Pre-emergence herbicide",
+          "details": "Soil-applied herbicide registered for the crop.",
+          "timing": "Before crop emergence",
+          "cropGroup": "broadleaf"
+        },
+        {
+          "kind": "mechanical",
+          "action": "Inter-row cultivation",
+          "details": "Cultivation in row crops.",
+          "timing": "Weeds up to 4 leaves"
+        }
+      ]
     },
     {
       "id": "sinapis_arvensis",
       "name": "Wild mustard",
       "latinName": "Sinapis arvensis",
       "type": "dicot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "medium",
+      "threshold": 5,
+      "identification": [
+        "Bright yellow four-petal flowers",
+        "Bristly stem",
+        "Large lobed lower leaves"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Broadleaf herbicide spray",
+          "details": "MCPA, 2,4-D or tribenuron in cereals.",
+          "timing": "Before flowering",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "agronomic",
+          "action": "Rotation and clean seed",
+          "details": "Hard to control in rapeseed (same family) — rely on rotation and clean seed.",
+          "timing": "Season planning"
+        }
+      ]
     },
     {
       "id": "fallopia_convolvulus",
       "name": "Wild buckwheat",
       "latinName": "Fallopia convolvulus",
       "type": "dicot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "medium",
+      "threshold": 10,
+      "identification": [
+        "Heart-shaped leaves",
+        "Twining stems",
+        "Papery sheath (ochrea) at each node"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Broadleaf herbicide spray",
+          "details": "Dicamba or fluroxypyr in cereals.",
+          "timing": "2–4 leaves of the weed",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Pre-emergence herbicide",
+          "details": "Soil-applied herbicide registered for the crop.",
+          "timing": "Before crop emergence",
+          "cropGroup": "broadleaf"
+        }
+      ]
     },
     {
       "id": "salsola_tragus",
       "name": "Russian thistle",
       "latinName": "Salsola tragus",
       "type": "dicot",
-      "lifecycle": "annual"
+      "lifecycle": "annual",
+      "harmfulness": "medium",
+      "threshold": 5,
+      "identification": [
+        "Narrow leaves ending in a spine",
+        "Red or purple striped stems",
+        "Round bushy plant, rolls as tumbleweed"
+      ],
+      "control": [
+        {
+          "kind": "chemical",
+          "action": "Broadleaf herbicide spray",
+          "details": "Dicamba with 2,4-D while plants are small.",
+          "timing": "Plants under 5 cm",
+          "cropGroup": "grain"
+        },
+        {
+          "kind": "chemical",
+          "action": "Stubble herbicide",
+          "details": "Treat stubble after harvest to stop seed set.",
+          "timing": "Right after harvest"
+        }
+      ]
     }
   ],
   "fields": [
@@ -158,7 +480,7 @@
         {
           "weedId": "setaria_viridis",
           "confidence": 0.84,
-          "density": 4.0
+          "density": 4
         }
       ],
       "verified": true
@@ -306,7 +628,7 @@
         {
           "weedId": "sonchus_arvensis",
           "confidence": 0.76,
-          "density": 5.0
+          "density": 5
         }
       ],
       "verified": true
@@ -340,10 +662,15 @@
     {
       "id": "t1",
       "fieldId": "f1",
-      "title": "Spray Clodin 0.4 L/ha against wild oat",
+      "title": "Graminicide spray: Wild oat",
       "status": "in-progress",
       "priority": "high",
-      "dueDate": "2026-12-10"
+      "dueDate": "2026-12-10",
+      "createdBy": {
+        "id": "u1",
+        "name": "Aigerim Seitkali",
+        "role": "agronomist"
+      }
     },
     {
       "id": "t2",
@@ -351,7 +678,12 @@
       "title": "Re-scan after treatment",
       "status": "todo",
       "priority": "medium",
-      "dueDate": "2026-12-22"
+      "dueDate": "2026-12-22",
+      "createdBy": {
+        "id": "u1",
+        "name": "Aigerim Seitkali",
+        "role": "agronomist"
+      }
     },
     {
       "id": "t3",
@@ -359,15 +691,25 @@
       "title": "Spot-treat creeping thistle patches",
       "status": "todo",
       "priority": "low",
-      "dueDate": "2027-01-12"
+      "dueDate": "2027-01-12",
+      "createdBy": {
+        "id": "u2",
+        "name": "Nurlan Bekov",
+        "role": "farmer"
+      }
     },
     {
       "id": "t4",
       "fieldId": "f2",
-      "title": "Apply Quizal against couch grass",
+      "title": "Stubble glyphosate: Couch grass",
       "status": "in-progress",
       "priority": "high",
-      "dueDate": "2026-12-05"
+      "dueDate": "2026-12-05",
+      "createdBy": {
+        "id": "u1",
+        "name": "Aigerim Seitkali",
+        "role": "agronomist"
+      }
     },
     {
       "id": "t5",
@@ -375,7 +717,12 @@
       "title": "Mechanical cultivation of headlands",
       "status": "done",
       "priority": "medium",
-      "dueDate": "2026-11-30"
+      "dueDate": "2026-11-30",
+      "createdBy": {
+        "id": "u2",
+        "name": "Nurlan Bekov",
+        "role": "farmer"
+      }
     },
     {
       "id": "t6",
@@ -383,42 +730,95 @@
       "title": "Inter-row cultivation",
       "status": "done",
       "priority": "low",
-      "dueDate": "2026-11-25"
+      "dueDate": "2026-11-25",
+      "createdBy": {
+        "id": "u1",
+        "name": "Aigerim Seitkali",
+        "role": "agronomist"
+      }
     },
     {
       "id": "t7",
       "fieldId": "f4",
-      "title": "Apply Dicam against field bindweed",
+      "title": "Clopyralid spray: Perennial sow-thistle",
       "status": "todo",
       "priority": "high",
-      "dueDate": "2026-12-20"
+      "dueDate": "2026-12-20",
+      "createdBy": {
+        "id": "u1",
+        "name": "Aigerim Seitkali",
+        "role": "agronomist"
+      }
     },
     {
       "id": "t8",
       "fieldId": "f4",
       "title": "Check sow-thistle regrowth",
       "status": "todo",
-      "priority": "medium"
+      "priority": "medium",
+      "createdBy": {
+        "id": "u3",
+        "name": "Dana Omarova",
+        "role": "farmer"
+      }
     }
   ],
   "notifications": [
     {
       "id": "n1",
+      "userId": "u1",
       "message": "Welcome to WeedRec!",
       "read": true,
       "createdAt": "2026-11-10T09:00:00Z"
     },
     {
       "id": "n2",
+      "userId": "u1",
       "message": "High weed density detected in North-1 (33.8 plants/m²)",
       "read": false,
       "createdAt": "2026-12-09T08:41:00Z"
     },
     {
       "id": "n3",
-      "message": "Treatment \"Mechanical cultivation of headlands\" completed",
+      "userId": "u1",
+      "message": "Farmer Nurlan Bekov completed \"Mechanical cultivation of headlands\" on River side",
       "read": true,
       "createdAt": "2026-11-30T15:20:00Z"
+    },
+    {
+      "id": "n4",
+      "userId": "u2",
+      "message": "Welcome to WeedRec!",
+      "read": true,
+      "createdAt": "2026-11-10T09:00:00Z"
+    },
+    {
+      "id": "n5",
+      "userId": "u2",
+      "message": "Agronomist Aigerim Seitkali planned \"Graminicide spray: Wild oat\" on North-1",
+      "read": false,
+      "createdAt": "2026-12-03T10:15:00Z"
+    },
+    {
+      "id": "n6",
+      "userId": "u2",
+      "message": "High weed density detected in North-1 (33.8 plants/m²)",
+      "read": false,
+      "createdAt": "2026-12-09T08:41:00Z"
+    },
+    {
+      "id": "n7",
+      "userId": "u3",
+      "message": "Welcome to WeedRec!",
+      "read": true,
+      "createdAt": "2026-11-12T09:00:00Z"
+    },
+    {
+      "id": "n8",
+      "userId": "u3",
+      "message": "Agronomist Aigerim Seitkali planned \"Clopyralid spray: Perennial sow-thistle\" on East plot",
+      "read": false,
+      "createdAt": "2026-12-11T11:05:00Z"
     }
   ]
 }

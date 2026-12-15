@@ -32,6 +32,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/auth/pages/users-page').then((m) => m.UsersPage),
       },
       {
+        path: 'weeds',
+        loadChildren: () => import('./features/weeds/weeds.routes').then((m) => m.WEEDS_ROUTES),
+      },
+      {
         path: 'fields',
         loadChildren: () => import('./features/fields/fields.routes').then((m) => m.FIELDS_ROUTES),
       },
