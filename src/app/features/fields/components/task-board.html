@@ -1,0 +1,51 @@
+<div class="board">
+  @for (column of columns(); track column.value) {
+    <section class="column">
+      <h3>
+        {{ column.label }} <span class="count">{{ column.tasks.length }}</span>
+      </h3>
+
+      @for (item of column.tasks; track item.task.id) {
+        @let task = item.task;
+        <mat-card appearance="outlined" class="task">
+          <mat-card-content>
+            <div class="top">
+              <span class="title">{{ task.title }}</span>
+              <button mat-icon-button (click)="remove.emit(task)" aria-label="Delete task">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+            @if (task.dueDate) {
+              <div class="due" [class]="item.due">
+                <mat-icon>{{ dueIcons[item.due] }}</mat-icon>
+                {{
+                  item.due === 'overdue'
+                    ? 'Overdue · '
+                    : item.due === 'today'
+                      ? 'Due today · '
+                      : 'Due '
+                }}{{ task.dueDate | date: 'MMM d' }}
+              </div>
+            }
+            <div class="bottom">
+              <span class="priority" [class]="task.priority">{{ task.priority }}</span>
+              <mat-form-field subscriptSizing="dynamic" class="status">
+                <mat-select
+                  [value]="task.status"
+                  (selectionChange)="statusChange.emit({ task, status: $event.value })"
+                  aria-label="Status"
+                >
+                  @for (s of statuses; track s.value) {
+                    <mat-option [value]="s.value">{{ s.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      } @empty {
+        <p class="empty">No tasks</p>
+      }
+    </section>
+  }
+</div>

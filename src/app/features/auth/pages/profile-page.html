@@ -1,0 +1,58 @@
+<h1>Profile</h1>
+
+@if (auth.currentUser(); as user) {
+  <mat-card appearance="outlined" class="card">
+    <mat-card-header>
+      <div mat-card-avatar class="avatar">{{ user.name.charAt(0).toUpperCase() }}</div>
+      <mat-card-title>{{ user.name }}</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <dl class="details">
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
+        <dt>Role</dt>
+        <dd class="role">{{ user.role }}</dd>
+        @if (user.farmName) {
+          <dt>Farm</dt>
+          <dd>{{ user.farmName }}</dd>
+        }
+        @if (user.region) {
+          <dt>Region</dt>
+          <dd>{{ user.region }}</dd>
+        }
+      </dl>
+
+      <form [formGroup]="form" (ngSubmit)="save()" class="form">
+        <mat-form-field>
+          <mat-label>Display name</mat-label>
+          <input matInput formControlName="name" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+          } @else if (form.controls.name.hasError('minlength')) {
+            <mat-error>At least 2 characters</mat-error>
+          } @else if (form.controls.name.hasError('maxlength')) {
+            <mat-error>At most 50 characters</mat-error>
+          }
+        </mat-form-field>
+
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+
+        <div class="actions">
+          <button mat-button type="button" (click)="reset()" [disabled]="form.pristine || saving()">
+            Cancel
+          </button>
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="form.invalid || form.pristine || saving()"
+          >
+            {{ saving() ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

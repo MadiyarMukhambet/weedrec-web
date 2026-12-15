@@ -1,0 +1,102 @@
+<h1>Dashboard</h1>
+
+@switch (store.state().status) {
+  @case ('loading') {
+    <app-spinner />
+  }
+  @case ('error') {
+    <app-error-message message="Could not load dashboard data" (retry)="store.load()" />
+  }
+  @case ('success') {
+    <section class="stats">
+      <app-stat-card
+        icon="grass"
+        [value]="store.fieldCount()"
+        [label]="'Fields · ' + store.totalArea() + ' ha'"
+      />
+      <app-stat-card
+        icon="photo_camera"
+        [value]="store.scanCount()"
+        [label]="'Scans · ' + store.unverifiedCount() + ' to verify'"
+      />
+      <app-stat-card icon="density_small" [value]="store.avgDensity()" label="Avg plants/m²" />
+      <app-stat-card
+        icon="report"
+        [value]="store.highInfestationFields()"
+        label="High infestation"
+        [tone]="store.highInfestationFields() > 0 ? 'danger' : 'default'"
+      />
+      <app-stat-card
+        icon="warning"
+        [value]="store.overdueTasks()"
+        label="Overdue treatments"
+        [tone]="store.overdueTasks() > 0 ? 'danger' : 'default'"
+      />
+    </section>
+
+    <section class="charts">
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Infestation by field</mat-card-title>
+          <mat-card-subtitle>Latest scan, plants/m²</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <app-bar-chart [items]="store.infestationByField()" />
+          <div class="legend">
+            <span><i class="low"></i>Low &lt; 10</span>
+            <span><i class="medium"></i>Medium 10–30</span>
+            <span><i class="high"></i>High ≥ 30</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Most widespread species</mat-card-title>
+          <mat-card-subtitle>Total density over latest scans, plants/m²</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content><app-bar-chart [items]="store.speciesDistribution()" /></mat-card-content>
+      </mat-card>
+    </section>
+
+    <section class="lists">
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Treatment deadlines</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @for (d of store.deadlines(); track d.taskId) {
+            <a class="row" [routerLink]="['/fields', d.fieldId]">
+              <mat-icon class="row-icon" [class]="d.status">{{
+                d.status === 'overdue' ? 'warning' : 'event'
+              }}</mat-icon>
+              <div class="row-text">
+                <div>{{ d.title }}</div>
+                <div class="muted small">{{ d.fieldName }}</div>
+              </div>
+              <span class="date" [class]="d.status">
+                {{ d.status === 'overdue' ? 'Overdue · ' : d.status === 'today' ? 'Today · ' : ''
+                }}{{ d.dueDate | date: 'MMM d' }}
+              </span>
+            </a>
+          } @empty {
+            <p class="muted">No upcoming treatments.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>Recent activity</mat-card-title></mat-card-header>
+        <mat-card-content>
+          @for (n of notifications.items().slice(0, 5); track n.id) {
+            <div class="row">
+              <mat-icon class="row-icon">notifications</mat-icon>
+              <div class="row-text">{{ n.message }}</div>
+              <span class="muted small">{{ n.createdAt | date: 'MMM d, HH:mm' }}</span>
+            </div>
+          } @empty {
+            <p class="muted">No activity yet.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </section>
+  }
+}

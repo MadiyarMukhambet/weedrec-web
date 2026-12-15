@@ -1,0 +1,59 @@
+@for (d of detections(); track d.id) {
+  <mat-card appearance="outlined" class="detection">
+    <mat-card-content>
+      <div class="head">
+        <div>
+          <div class="date">{{ d.detectedAt | date: 'MMM d, y, HH:mm' }}</div>
+          <div class="muted">Model {{ d.modelVersion }}</div>
+        </div>
+        <div class="summary">
+          <span class="density">{{ total(d) | number: '1.1-1' }} plants/m²</span>
+          <app-infestation-badge [level]="level(d)" />
+        </div>
+        <div class="status">
+          @if (d.verified) {
+            <span class="verified"><mat-icon>verified</mat-icon> Verified</span>
+          } @else if (canVerify()) {
+            <button mat-stroked-button (click)="verify.emit(d)">
+              <mat-icon>check</mat-icon> Verify
+            </button>
+          } @else {
+            <span class="muted"><mat-icon>pending</mat-icon> Awaiting agronomist</span>
+          }
+        </div>
+      </div>
+
+      <table class="weeds">
+        <thead>
+          <tr>
+            <th>Species</th>
+            <th class="num">Confidence</th>
+            <th>Density, plants/m²</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (w of sorted(d); track w.weedId) {
+            @let weed = weeds().get(w.weedId);
+            <tr>
+              <td>
+                {{ weed?.name ?? w.weedId }}
+                <span class="latin">{{ weed?.latinName }}</span>
+              </td>
+              <td class="num" [class.low-confidence]="w.confidence < 0.75">
+                {{ w.confidence | percent }}
+              </td>
+              <td>
+                <div class="bar-cell">
+                  <div class="bar" [style.width.%]="barWidth(d, w.density)"></div>
+                  <span>{{ w.density | number: '1.1-1' }}</span>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </mat-card-content>
+  </mat-card>
+} @empty {
+  <p class="muted">No scans for this field yet.</p>
+}
