@@ -12,6 +12,7 @@ import { MatIconButton } from '@angular/material/button';
  * Application layout after login: toolbar + sidenav + <router-outlet>.
  * Features render inside it and know nothing about it.
  */
+import { ThemeService } from '../theme/theme.service';
 @Component({
   selector: 'app-shell',
   imports: [
@@ -34,6 +35,7 @@ import { MatIconButton } from '@angular/material/button';
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
 
   protected logout(): void {

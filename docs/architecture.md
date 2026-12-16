@@ -100,11 +100,11 @@ and the **due status** of a task (overdue / today / upcoming).
 
 ## 4. Dependency injection levels
 
-| Level     | Where it is declared                                 | Services                                               | Lifetime                                                                        |
-| --------- | ---------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| Root      | `@Injectable({ providedIn: 'root' })`                | `AuthService`, `NotificationService`, `API_URL`        | Whole application, one instance                                                 |
-| Route     | `providers` in `fields.routes.ts`, `weeds.routes.ts` | `FieldsApi` + `FieldsStore`, `WeedsApi` + `WeedsStore` | While the user is inside `/fields` or `/weeds`; shared by list and detail pages |
-| Component | `providers` in `DashboardPage`                       | `DashboardApi`, `DashboardStore`                       | New instance each time the page opens, so data is always fresh                  |
+| Level     | Where it is declared                                 | Services                                                        | Lifetime                                                                        |
+| --------- | ---------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Root      | `@Injectable({ providedIn: 'root' })`                | `AuthService`, `NotificationService`, `ThemeService`, `API_URL` | Whole application, one instance                                                 |
+| Route     | `providers` in `fields.routes.ts`, `weeds.routes.ts` | `FieldsApi` + `FieldsStore`, `WeedsApi` + `WeedsStore`          | While the user is inside `/fields` or `/weeds`; shared by list and detail pages |
+| Component | `providers` in `DashboardPage`                       | `DashboardApi`, `DashboardStore`                                | New instance each time the page opens, so data is always fresh                  |
 
 ## 5. State management and async flow
 
@@ -163,7 +163,8 @@ src/app/
 │   ├── auth/                # AuthService, authGuard, agronomistGuard, guestGuard, authInterceptor
 │   ├── http/                # errorInterceptor (global HTTP error handling)
 │   ├── layout/              # Shell: toolbar, role-aware sidenav, router outlet
-│   └── notifications/       # NotificationService (addressed notifications) + NotificationBell
+│   ├── notifications/       # NotificationService (addressed notifications) + NotificationBell
+│   └── theme/               # ThemeService: light / dark colour scheme, saved per browser
 ├── shared/
 │   ├── models/              # User, Field, Detection, Weed, TreatmentTask, AppNotification
 │   ├── ui/                  # BarChart, InfestationBadge, Spinner, ErrorMessage (presenters)

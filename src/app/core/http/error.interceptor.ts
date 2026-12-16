@@ -1,14 +1,15 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Injector, inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 
 /**
  * Global HTTP error handling: shows a message to the user and re-throws the error
  * so that the calling store can switch to its 'error' state.
+ * The snack bar is imported lazily: it is only needed when a request fails,
+ * so it does not have to be part of the initial bundle.
  */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  const snackBar = inject(MatSnackBar);
+  const injector = inject(Injector);
 
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
@@ -16,7 +17,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         err.status === 0
           ? 'Server unavailable. Is `npm run api` running?'
           : `Error ${err.status}: ${err.statusText}`;
-      snackBar.open(message, 'OK', { duration: 4000 });
+      import('@angular/material/snack-bar').then(({ MatSnackBar }) =>
+        injector.get(MatSnackBar).open(message, 'OK', { duration: 4000 }),
+      );
       return throwError(() => err);
     }),
   );
