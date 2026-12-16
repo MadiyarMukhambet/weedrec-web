@@ -21,7 +21,9 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
           latest scan
         </p>
       </div>
-      @if (!showForm()) {
+      @if (!store.canCreateFields()) {
+        <span class="hint">Fields are registered by farmers</span>
+      } @else if (!showForm()) {
         <button mat-flat-button (click)="showForm.set(true)">
           <mat-icon>add</mat-icon> New field
         </button>

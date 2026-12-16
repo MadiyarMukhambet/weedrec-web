@@ -469,7 +469,7 @@
     {
       "id": "d1",
       "fieldId": "f1",
-      "detectedAt": "2026-11-12T09:20:00Z",
+      "detectedAt": "2026-06-02T09:20:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -488,7 +488,7 @@
     {
       "id": "d2",
       "fieldId": "f1",
-      "detectedAt": "2026-11-28T10:05:00Z",
+      "detectedAt": "2026-06-16T10:05:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -512,7 +512,7 @@
     {
       "id": "d3",
       "fieldId": "f1",
-      "detectedAt": "2026-12-09T08:40:00Z",
+      "detectedAt": "2026-06-30T08:40:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -531,18 +531,18 @@
           "density": 3.6
         }
       ],
-      "verified": false
+      "verified": true
     },
     {
       "id": "d4",
       "fieldId": "f2",
-      "detectedAt": "2026-11-15T11:00:00Z",
+      "detectedAt": "2026-06-05T11:00:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
           "weedId": "elymus_repens",
           "confidence": 0.88,
-          "density": 6.1
+          "density": 12.5
         },
         {
           "weedId": "sinapis_arvensis",
@@ -555,18 +555,18 @@
     {
       "id": "d5",
       "fieldId": "f2",
-      "detectedAt": "2026-12-06T09:30:00Z",
+      "detectedAt": "2026-06-26T09:30:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
           "weedId": "elymus_repens",
           "confidence": 0.9,
-          "density": 9.7
+          "density": 24.1
         },
         {
           "weedId": "sinapis_arvensis",
           "confidence": 0.82,
-          "density": 4.4
+          "density": 6.4
         },
         {
           "weedId": "fallopia_convolvulus",
@@ -579,7 +579,7 @@
     {
       "id": "d6",
       "fieldId": "f3",
-      "detectedAt": "2026-11-20T12:10:00Z",
+      "detectedAt": "2026-06-10T12:10:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -598,7 +598,7 @@
     {
       "id": "d7",
       "fieldId": "f3",
-      "detectedAt": "2026-12-08T10:45:00Z",
+      "detectedAt": "2026-07-01T10:45:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -617,7 +617,7 @@
     {
       "id": "d8",
       "fieldId": "f4",
-      "detectedAt": "2026-11-25T09:00:00Z",
+      "detectedAt": "2026-06-08T09:00:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -636,7 +636,7 @@
     {
       "id": "d9",
       "fieldId": "f4",
-      "detectedAt": "2026-12-10T08:15:00Z",
+      "detectedAt": "2026-07-03T08:15:00Z",
       "modelVersion": "yolov8-weed-1.2",
       "weeds": [
         {
@@ -656,6 +656,30 @@
         }
       ],
       "verified": false
+    },
+    {
+      "id": "d10",
+      "fieldId": "f1",
+      "detectedAt": "2026-07-20T09:10:00Z",
+      "modelVersion": "yolov8-weed-1.2",
+      "verified": false,
+      "weeds": [
+        {
+          "weedId": "avena_fatua",
+          "confidence": 0.86,
+          "density": 1.8
+        },
+        {
+          "weedId": "setaria_viridis",
+          "confidence": 0.79,
+          "density": 2.4
+        },
+        {
+          "weedId": "cirsium_arvense",
+          "confidence": 0.71,
+          "density": 4.2
+        }
+      ]
     }
   ],
   "tasks": [
@@ -663,9 +687,9 @@
       "id": "t1",
       "fieldId": "f1",
       "title": "Graminicide spray: Wild oat",
-      "status": "in-progress",
+      "status": "done",
       "priority": "high",
-      "dueDate": "2026-12-10",
+      "dueDate": "2026-07-05",
       "createdBy": {
         "id": "u1",
         "name": "Aigerim Seitkali",
@@ -676,9 +700,9 @@
       "id": "t2",
       "fieldId": "f1",
       "title": "Re-scan after treatment",
-      "status": "todo",
+      "status": "done",
       "priority": "medium",
-      "dueDate": "2026-12-22",
+      "dueDate": "2026-07-20",
       "createdBy": {
         "id": "u1",
         "name": "Aigerim Seitkali",
@@ -691,11 +715,24 @@
       "title": "Spot-treat creeping thistle patches",
       "status": "todo",
       "priority": "low",
-      "dueDate": "2027-01-12",
+      "dueDate": "2027-05-20",
       "createdBy": {
         "id": "u2",
         "name": "Nurlan Bekov",
         "role": "farmer"
+      }
+    },
+    {
+      "id": "t9",
+      "fieldId": "f1",
+      "title": "Pre-sowing scan",
+      "status": "todo",
+      "priority": "medium",
+      "dueDate": "2027-04-25",
+      "createdBy": {
+        "id": "u1",
+        "name": "Aigerim Seitkali",
+        "role": "agronomist"
       }
     },
     {
@@ -704,7 +741,7 @@
       "title": "Stubble glyphosate: Couch grass",
       "status": "in-progress",
       "priority": "high",
-      "dueDate": "2026-12-05",
+      "dueDate": "2026-10-10",
       "createdBy": {
         "id": "u1",
         "name": "Aigerim Seitkali",
@@ -717,7 +754,7 @@
       "title": "Mechanical cultivation of headlands",
       "status": "done",
       "priority": "medium",
-      "dueDate": "2026-11-30",
+      "dueDate": "2026-06-20",
       "createdBy": {
         "id": "u2",
         "name": "Nurlan Bekov",
@@ -730,7 +767,7 @@
       "title": "Inter-row cultivation",
       "status": "done",
       "priority": "low",
-      "dueDate": "2026-11-25",
+      "dueDate": "2026-06-25",
       "createdBy": {
         "id": "u1",
         "name": "Aigerim Seitkali",
@@ -743,7 +780,7 @@
       "title": "Clopyralid spray: Perennial sow-thistle",
       "status": "todo",
       "priority": "high",
-      "dueDate": "2026-12-20",
+      "dueDate": "2026-09-20",
       "createdBy": {
         "id": "u1",
         "name": "Aigerim Seitkali",
@@ -769,56 +806,56 @@
       "userId": "u1",
       "message": "Welcome to WeedRec!",
       "read": true,
-      "createdAt": "2026-11-10T09:00:00Z"
+      "createdAt": "2026-05-20T09:00:00Z"
     },
     {
       "id": "n2",
       "userId": "u1",
-      "message": "High weed density detected in North-1 (33.8 plants/m²)",
+      "message": "High weed density detected in River side (32.4 plants/m²)",
       "read": false,
-      "createdAt": "2026-12-09T08:41:00Z"
+      "createdAt": "2026-06-26T09:31:00Z"
     },
     {
       "id": "n3",
       "userId": "u1",
-      "message": "Farmer Nurlan Bekov completed \"Mechanical cultivation of headlands\" on River side",
-      "read": true,
-      "createdAt": "2026-11-30T15:20:00Z"
+      "message": "Farmer Nurlan Bekov completed \"Graminicide spray: Wild oat\" on North-1",
+      "read": false,
+      "createdAt": "2026-07-04T16:00:00Z"
     },
     {
       "id": "n4",
       "userId": "u2",
       "message": "Welcome to WeedRec!",
       "read": true,
-      "createdAt": "2026-11-10T09:00:00Z"
+      "createdAt": "2026-05-20T09:00:00Z"
     },
     {
       "id": "n5",
       "userId": "u2",
       "message": "Agronomist Aigerim Seitkali planned \"Graminicide spray: Wild oat\" on North-1",
-      "read": false,
-      "createdAt": "2026-12-03T10:15:00Z"
+      "read": true,
+      "createdAt": "2026-07-01T10:15:00Z"
     },
     {
       "id": "n6",
       "userId": "u2",
-      "message": "High weed density detected in North-1 (33.8 plants/m²)",
+      "message": "Agronomist Aigerim Seitkali planned \"Stubble glyphosate: Couch grass\" on River side",
       "read": false,
-      "createdAt": "2026-12-09T08:41:00Z"
+      "createdAt": "2026-09-01T11:00:00Z"
     },
     {
       "id": "n7",
       "userId": "u3",
       "message": "Welcome to WeedRec!",
       "read": true,
-      "createdAt": "2026-11-12T09:00:00Z"
+      "createdAt": "2026-05-22T09:00:00Z"
     },
     {
       "id": "n8",
       "userId": "u3",
       "message": "Agronomist Aigerim Seitkali planned \"Clopyralid spray: Perennial sow-thistle\" on East plot",
       "read": false,
-      "createdAt": "2026-12-11T11:05:00Z"
+      "createdAt": "2026-09-02T11:05:00Z"
     }
   ]
 }

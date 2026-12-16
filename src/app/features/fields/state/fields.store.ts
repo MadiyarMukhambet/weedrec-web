@@ -57,6 +57,8 @@ export class FieldsStore {
   readonly saving = computed(() => this._pending() > 0);
   /** Only agronomists may confirm model results. */
   readonly canVerify = this.auth.isAgronomist;
+  /** Fields belong to farms: farmers register them, the agronomist only advises. */
+  readonly canCreateFields = computed(() => !this.auth.isAgronomist());
 
   /**
    * The agronomist decides, the farmer executes: a farmer can move any treatment on the board
@@ -150,7 +152,7 @@ export class FieldsStore {
 
   async addField(newField: NewField): Promise<void> {
     const ownerId = this.auth.currentUser()?.id;
-    if (!ownerId) return;
+    if (!ownerId || !this.canCreateFields()) return;
 
     const created = await this.track(this.api.createField(newField, ownerId));
     this.updateOverview((o) => ({ ...o, fields: [...o.fields, created] }));

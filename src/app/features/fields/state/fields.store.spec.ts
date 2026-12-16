@@ -204,6 +204,23 @@ describe('FieldsStore', () => {
     expect(setup(true).canDelete(task)).toBe(true);
   });
 
+  it('lets only farmers register fields', async () => {
+    const agronomistStore = setup(true);
+    expect(agronomistStore.canCreateFields()).toBe(false);
+    await agronomistStore.loadFields();
+    await agronomistStore.addField({ name: 'X', crop: 'wheat', areaHa: 10 });
+    expect(api.createField).not.toHaveBeenCalled();
+
+    TestBed.resetTestingModule();
+    const farmerStore = setup(false);
+    await farmerStore.loadFields();
+    await farmerStore.addField({ name: 'New plot', crop: 'flax', areaHa: 40 });
+    expect(api.createField).toHaveBeenCalledWith(
+      { name: 'New plot', crop: 'flax', areaHa: 40 },
+      'u2',
+    );
+  });
+
   it('switches to the error state when fields cannot be loaded', async () => {
     const store = setup(true);
     api.getFields.mockReturnValue(throwError(() => new Error('down')));
