@@ -81,6 +81,7 @@ Demo accounts:
 | `npm start`         | Start the dev server at http://localhost:4200                                       |
 | `npm run api`       | Start json-server on port 3000 (creates `db.json` from `db.seed.json` on first run) |
 | `npm run api:reset` | Reset the mock data to the seed and start the API                                   |
+| `npm run seed`      | Regenerate the large demo dataset in `db.seed.json` (deterministic)                 |
 | `npm run build`     | Production build into `dist/`                                                       |
 | `npm test`          | Run unit tests                                                                      |
 
@@ -101,6 +102,9 @@ state management flow and the full project structure description.
 
 ## Mock data
 
-`db.seed.json` holds the demo data for the 2026 season (3 users, 4 fields, 12 weed species,
-10 scans, 9 treatments) and is committed. `db.json` is the working copy that json-server writes to;
-it is git-ignored, so test data never ends up in commits.
+`db.seed.json` holds the demo data for the 2026 season and is committed: 3 users, 12 weed species,
+4 hand-written fields with 10 scans and 9 treatments, plus 46 generated fields with ~1000 scans
+(~5000 detection rows) for the performance assignment. The generated part comes from
+`scripts/generate-seed.mjs` (`npm run seed`); it uses a fixed random seed, so the file is reproducible.
+`db.json` is the working copy that json-server writes to; it is git-ignored, so test data never
+ends up in commits.

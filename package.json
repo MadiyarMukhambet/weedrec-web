@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "api": "node -e \"require('fs').existsSync('db.json')||require('fs').copyFileSync('db.seed.json','db.json')\" && json-server db.json --port 3000",
-    "api:reset": "node -e \"require('fs').copyFileSync('db.seed.json','db.json')\" && json-server db.json --port 3000"
+    "api:reset": "node -e \"require('fs').copyFileSync('db.seed.json','db.json')\" && json-server db.json --port 3000",
+    "seed": "node scripts/generate-seed.mjs && prettier --write db.seed.json"
   },
   "private": true,
   "packageManager": "npm@12.2.3",
