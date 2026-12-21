@@ -13,15 +13,15 @@
   @case ('success') {
     <app-log-filters
       [query]="store.query()"
-      [fields]="fieldsList()"
-      [weeds]="weedsList()"
+      [fields]="store.fields()"
+      [weeds]="store.weeds()"
       (textChange)="store.setText($event)"
       (filterChange)="store.setFilter($event)"
     />
 
     <div class="layout">
       <div class="main">
-        @let s = summary();
+        @let s = store.summary();
         <div class="summary" aria-live="polite">
           <span
             ><b>{{ s.rows | number }}</b> rows</span
@@ -48,8 +48,8 @@
                   (click)="store.toggleSort(c.key)"
                 >
                   {{ c.label }}
-                  @if (sortIcon(c.key); as icon) {
-                    <mat-icon>{{ icon }}</mat-icon>
+                  @if (sortIcon().key === c.key) {
+                    <mat-icon>{{ sortIcon().icon }}</mat-icon>
                   }
                 </button>
               } @else {
@@ -60,7 +60,7 @@
 
           <!-- PERF-BASELINE: all rows are rendered at once -->
           <div class="scroll">
-            @for (row of visibleRows(); track row.id) {
+            @for (row of store.visibleRows(); track row.id) {
               <app-log-row
                 [row]="row"
                 [highlighted]="row.id === store.highlightedId()"
@@ -77,7 +77,7 @@
         <mat-card appearance="outlined">
           <mat-card-header><mat-card-title>Hovered row</mat-card-title></mat-card-header>
           <mat-card-content>
-            @if (hoveredRow(); as r) {
+            @if (store.hoveredRow(); as r) {
               <dl class="details">
                 <dt>Species</dt>
                 <dd>

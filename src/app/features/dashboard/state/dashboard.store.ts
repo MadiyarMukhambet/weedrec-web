@@ -7,6 +7,7 @@ import { AsyncState, failure, loading, success } from '../../../shared/utils/asy
 import { DueStatus, dueStatus, todayIso } from '../../../shared/utils/due-date';
 import {
   InfestationLevel,
+  groupByField,
   infestationLevel,
   latestDetection,
   totalDensity,
@@ -53,14 +54,12 @@ export class DashboardStore {
   readonly today = signal(todayIso());
 
   /** Latest detection of every field that has been scanned. */
-  private readonly latestScans = computed(() =>
-    this.data()
-      .fields.map((field) => ({
-        field,
-        scan: latestDetection(this.data().detections.filter((d) => d.fieldId === field.id)),
-      }))
-      .filter((x) => x.scan !== null),
-  );
+  private readonly latestScans = computed(() => {
+    const byField = groupByField(this.data().detections);
+    return this.data()
+      .fields.map((field) => ({ field, scan: latestDetection(byField.get(field.id) ?? []) }))
+      .filter((x) => x.scan !== null);
+  });
 
   readonly fieldCount = computed(() => this.data().fields.length);
   readonly totalArea = computed(() => round1(this.data().fields.reduce((s, f) => s + f.areaHa, 0)));

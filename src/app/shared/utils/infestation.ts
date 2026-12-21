@@ -26,3 +26,14 @@ export function latestDetection<T extends Pick<Detection, 'detectedAt'>>(
     null,
   );
 }
+
+/** Items grouped by their field, in one pass over the list. */
+export function groupByField<T extends { fieldId: string }>(items: T[]): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const group = groups.get(item.fieldId);
+    if (group) group.push(item);
+    else groups.set(item.fieldId, [item]);
+  }
+  return groups;
+}

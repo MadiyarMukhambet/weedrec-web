@@ -1,4 +1,4 @@
-import { infestationLevel, latestDetection, totalDensity } from './infestation';
+import { groupByField, infestationLevel, latestDetection, totalDensity } from './infestation';
 
 describe('infestation helpers', () => {
   it('sums the density of all species', () => {
@@ -27,5 +27,19 @@ describe('infestation helpers', () => {
     ];
     expect(latestDetection(list)?.detectedAt).toBe('2026-12-05T08:00:00Z');
     expect(latestDetection([])).toBeNull();
+  });
+
+  it('groups items by field', () => {
+    const groups = groupByField([
+      { id: 'a', fieldId: 'f1' },
+      { id: 'b', fieldId: 'f2' },
+      { id: 'c', fieldId: 'f1' },
+    ]);
+    expect(groups.get('f1')!.map((x) => x.id)).toEqual(['a', 'c']);
+    expect(groups.get('f2')!.map((x) => x.id)).toEqual(['b']);
+  });
+
+  it('returns an empty map for no items', () => {
+    expect(groupByField([]).size).toBe(0);
   });
 });

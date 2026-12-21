@@ -10,6 +10,7 @@ import { NewTreatmentTask, TaskStatus, TreatmentTask } from '../../../shared/mod
 import { AsyncState, failure, loading, success } from '../../../shared/utils/async-state';
 import {
   InfestationLevel,
+  groupByField,
   infestationLevel,
   latestDetection,
   totalDensity,
@@ -75,9 +76,12 @@ export class FieldsStore {
 
   readonly weedsById = computed(() => new Map(this.data().weeds.map((w) => [w.id, w])));
 
+  /** Detections of every field, grouped once (instead of filtering the list per field). */
+  private readonly detectionsByField = computed(() => groupByField(this.data().detections));
+
   readonly fieldSummaries = computed<FieldSummary[]>(() =>
     this.data().fields.map((field) => {
-      const detections = this.data().detections.filter((d) => d.fieldId === field.id);
+      const detections = this.detectionsByField().get(field.id) ?? [];
       const latest = latestDetection(detections);
       const latestDensity = latest ? totalDensity(latest) : null;
       return {
@@ -96,9 +100,9 @@ export class FieldsStore {
 
   /** Detections of the selected field, newest first. */
   readonly selectedDetections = computed(() =>
-    this.data()
-      .detections.filter((d) => d.fieldId === this._selectedFieldId())
-      .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt)),
+    [...(this.detectionsByField().get(this._selectedFieldId() ?? '') ?? [])].sort((a, b) =>
+      b.detectedAt.localeCompare(a.detectedAt),
+    ),
   );
 
   /**

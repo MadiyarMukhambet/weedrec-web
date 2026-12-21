@@ -99,4 +99,102 @@ describe('DetectionLogStore', () => {
     store.highlight(null);
     expect(store.highlightedId()).toBeNull();
   });
+
+  describe('derived state', () => {
+    const data: LogSource = {
+      fields: [
+        { id: 'f2', name: 'South', crop: 'barley', areaHa: 1, ownerId: 'u2' },
+        { id: 'f1', name: 'North', crop: 'wheat', areaHa: 1, ownerId: 'u2' },
+      ],
+      weeds: [
+        {
+          id: 'oat',
+          name: 'Wild oat',
+          latinName: 'Avena fatua',
+          type: 'monocot',
+          lifecycle: 'annual',
+          harmfulness: 'high',
+          threshold: 5,
+          identification: [],
+          control: [],
+        },
+        {
+          id: 'thistle',
+          name: 'Creeping thistle',
+          latinName: 'Cirsium arvense',
+          type: 'dicot',
+          lifecycle: 'perennial',
+          harmfulness: 'high',
+          threshold: 10,
+          identification: [],
+          control: [],
+        },
+      ],
+      detections: [
+        {
+          id: 'd1',
+          fieldId: 'f1',
+          detectedAt: '2026-06-01T10:00:00Z',
+          modelVersion: 'v1',
+          verified: true,
+          weeds: [
+            { weedId: 'oat', confidence: 0.9, density: 9 },
+            { weedId: 'thistle', confidence: 0.8, density: 3 },
+          ],
+        },
+        {
+          id: 'd2',
+          fieldId: 'f2',
+          detectedAt: '2026-07-01T10:00:00Z',
+          modelVersion: 'v1',
+          verified: false,
+          weeds: [{ weedId: 'oat', confidence: 0.7, density: 16 }],
+        },
+      ],
+    };
+
+    async function loaded() {
+      const { store } = setup(
+        true,
+        vi.fn(() => of(data)),
+      );
+      await store.load();
+      return store;
+    }
+
+    it('filters and sorts the visible rows from the query', async () => {
+      const store = await loaded();
+      store.setText('wild');
+      expect(store.visibleRows().map((r) => r.id)).toEqual(['d2:oat', 'd1:oat']);
+    });
+
+    it('summarises exactly the visible rows', async () => {
+      const store = await loaded();
+      store.setFilter({ onlyUnverified: true });
+      expect(store.summary().rows).toBe(store.visibleRows().length);
+      expect(store.summary().rows).toBe(1);
+    });
+
+    it('does not rebuild all rows when only the query changes', async () => {
+      const store = await loaded();
+      const before = store.rows();
+      store.setText('wild');
+      store.visibleRows();
+      expect(store.rows()).toBe(before);
+    });
+
+    it('finds the hovered row', async () => {
+      const store = await loaded();
+      store.highlight('d1:thistle');
+      expect(store.hoveredRow()?.weedName).toBe('Creeping thistle');
+      store.highlight(null);
+      expect(store.hoveredRow()).toBeNull();
+    });
+
+    it('lists fields and species by name for the filters', async () => {
+      const store = await loaded();
+      expect(store.fields().map((f) => f.name)).toEqual(['North', 'South']);
+      expect(store.weeds().map((w) => w.name)).toEqual(['Creeping thistle', 'Wild oat']);
+    });
+  });
 });

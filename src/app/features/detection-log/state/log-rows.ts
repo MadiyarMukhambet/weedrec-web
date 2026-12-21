@@ -71,12 +71,14 @@ export interface LogSummary {
 const TOP_SPECIES = 8;
 
 export function toLogRows(src: LogSource): LogRow[] {
+  // Index the catalogues once: O(1) lookups instead of a linear search per row.
+  const fields = new Map(src.fields.map((f) => [f.id, f]));
+  const weeds = new Map(src.weeds.map((w) => [w.id, w]));
   const rows: LogRow[] = [];
   for (const d of src.detections) {
-    // PERF-BASELINE: linear lookups inside the loop (O(rows × catalogue size))
-    const field = src.fields.find((f) => f.id === d.fieldId);
+    const field = fields.get(d.fieldId);
     for (const w of d.weeds) {
-      const weed = src.weeds.find((x) => x.id === w.weedId);
+      const weed = weeds.get(w.weedId);
       const threshold = weed?.threshold ?? null;
       rows.push({
         id: `${d.id}:${w.weedId}`,

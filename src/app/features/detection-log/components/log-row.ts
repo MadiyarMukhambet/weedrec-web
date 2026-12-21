@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { LogRow as Row } from '../state/log-rows';
@@ -24,8 +24,7 @@ const MAX_DENSITY = 40;
     <span role="cell" class="species">
       {{ row().weedName }} <i>{{ row().latinName }}</i>
     </span>
-    <!-- PERF-BASELINE: methods called from the template on every check -->
-    <span role="cell" class="num" [class]="confidenceClass()">
+    <span role="cell" class="num" [class.low-confidence]="lowConfidence()">
       {{ row().confidence | percent }}
     </span>
     <span role="cell" class="density" [class.above]="row().aboveThreshold">
@@ -47,11 +46,8 @@ export class LogRow {
   readonly highlighted = input(false);
   readonly hovered = output<string | null>();
 
-  protected confidenceClass(): string {
-    return this.row().confidence < 0.75 ? 'low-confidence' : '';
-  }
-
-  protected barWidth(): number {
-    return Math.min(100, (this.row().density / MAX_DENSITY) * 100);
-  }
+  protected readonly lowConfidence = computed(() => this.row().confidence < 0.75);
+  protected readonly barWidth = computed(() =>
+    Math.min(100, (this.row().density / MAX_DENSITY) * 100),
+  );
 }
