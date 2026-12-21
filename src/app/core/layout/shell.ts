@@ -46,6 +46,7 @@ export class Shell {
   private readonly allNavItems = [
     { path: '/dashboard', icon: 'dashboard', label: 'Dashboard', agronomistOnly: false },
     { path: '/fields', icon: 'grass', label: 'Fields', agronomistOnly: false },
+    { path: '/log', icon: 'table_rows', label: 'Detection log', agronomistOnly: false },
     { path: '/weeds', icon: 'menu_book', label: 'Weed guide', agronomistOnly: false },
     { path: '/users', icon: 'group', label: 'Users', agronomistOnly: true },
     { path: '/profile', icon: 'person', label: 'Profile', agronomistOnly: false },

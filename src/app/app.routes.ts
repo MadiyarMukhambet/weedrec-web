@@ -39,6 +39,13 @@ export const routes: Routes = [
         path: 'fields',
         loadChildren: () => import('./features/fields/fields.routes').then((m) => m.FIELDS_ROUTES),
       },
+      {
+        path: 'log',
+        loadChildren: () =>
+          import('./features/detection-log/detection-log.routes').then(
+            (m) => m.DETECTION_LOG_ROUTES,
+          ),
+      },
     ],
   },
 

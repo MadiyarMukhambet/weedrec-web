@@ -1,0 +1,115 @@
+<h1>Detection log</h1>
+<p class="hint">
+  Every species the model recognised on every scan. Hover a row to see its details.
+</p>
+
+@switch (store.source().status) {
+  @case ('loading') {
+    <app-spinner />
+  }
+  @case ('error') {
+    <app-error-message message="Could not load the detection log" (retry)="store.load()" />
+  }
+  @case ('success') {
+    <app-log-filters
+      [query]="store.query()"
+      [fields]="fieldsList()"
+      [weeds]="weedsList()"
+      (textChange)="store.setText($event)"
+      (filterChange)="store.setFilter($event)"
+    />
+
+    <div class="layout">
+      <div class="main">
+        @let s = summary();
+        <div class="summary" aria-live="polite">
+          <span
+            ><b>{{ s.rows | number }}</b> rows</span
+          >
+          <span
+            ><b>{{ s.scans | number }}</b> scans</span
+          >
+          <span
+            ><b>{{ s.avgConfidence | percent }}</b> avg confidence</span
+          >
+          <span
+            ><b>{{ s.aboveThreshold | number }}</b> above threshold</span
+          >
+        </div>
+
+        <div class="table" role="table" aria-label="Detection log">
+          <div class="header" role="row">
+            @for (c of columns; track c.label) {
+              @if (c.key) {
+                <button
+                  role="columnheader"
+                  class="sortable"
+                  [class.num]="c.num"
+                  (click)="store.toggleSort(c.key)"
+                >
+                  {{ c.label }}
+                  @if (sortIcon(c.key); as icon) {
+                    <mat-icon>{{ icon }}</mat-icon>
+                  }
+                </button>
+              } @else {
+                <span role="columnheader">{{ c.label }}</span>
+              }
+            }
+          </div>
+
+          <!-- PERF-BASELINE: all rows are rendered at once -->
+          <div class="scroll">
+            @for (row of visibleRows(); track row.id) {
+              <app-log-row
+                [row]="row"
+                [highlighted]="row.id === store.highlightedId()"
+                (hovered)="store.highlight($event)"
+              />
+            } @empty {
+              <p class="empty">No detections match the filters.</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>Hovered row</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @if (hoveredRow(); as r) {
+              <dl class="details">
+                <dt>Species</dt>
+                <dd>
+                  {{ r.weedName }} <i>{{ r.latinName }}</i>
+                </dd>
+                <dt>Field</dt>
+                <dd>{{ r.fieldName }} ({{ r.crop }})</dd>
+                <dt>Scan</dt>
+                <dd>{{ r.detectedAt | date: 'MMM d, y, HH:mm' }}</dd>
+                <dt>Density</dt>
+                <dd>
+                  {{ r.density | number: '1.1-1' }} plants/m²
+                  @if (r.threshold !== null) {
+                    (threshold {{ r.threshold }})
+                  }
+                </dd>
+                <dt>Confidence</dt>
+                <dd>{{ r.confidence | percent }}</dd>
+              </dl>
+            } @else {
+              <p class="muted">Point at a row in the table.</p>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined">
+          <mat-card-header><mat-card-title>Top species</mat-card-title></mat-card-header>
+          <mat-card-content>
+            <app-bar-chart [items]="store.topSpecies()" />
+          </mat-card-content>
+        </mat-card>
+      </aside>
+    </div>
+  }
+}
