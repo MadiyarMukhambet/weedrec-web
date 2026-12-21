@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "serve:prod": "ng build && npx --yes serve -s dist/weedrec-web/browser -l 4300",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "api": "node -e \"require('fs').existsSync('db.json')||require('fs').copyFileSync('db.seed.json','db.json')\" && json-server db.json --port 3000",

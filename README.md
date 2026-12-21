@@ -76,14 +76,15 @@ Demo accounts:
 
 ### Scripts
 
-| Command             | Description                                                                         |
-| ------------------- | ----------------------------------------------------------------------------------- |
-| `npm start`         | Start the dev server at http://localhost:4200                                       |
-| `npm run api`       | Start json-server on port 3000 (creates `db.json` from `db.seed.json` on first run) |
-| `npm run api:reset` | Reset the mock data to the seed and start the API                                   |
-| `npm run seed`      | Regenerate the large demo dataset in `db.seed.json` (deterministic)                 |
-| `npm run build`     | Production build into `dist/`                                                       |
-| `npm test`          | Run unit tests                                                                      |
+| Command              | Description                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| `npm start`          | Start the dev server at http://localhost:4200                                       |
+| `npm run api`        | Start json-server on port 3000 (creates `db.json` from `db.seed.json` on first run) |
+| `npm run api:reset`  | Reset the mock data to the seed and start the API                                   |
+| `npm run seed`       | Regenerate the large demo dataset in `db.seed.json` (deterministic)                 |
+| `npm run build`      | Production build into `dist/`                                                       |
+| `npm run serve:prod` | Production build served on http://localhost:4300 (for performance measurements)     |
+| `npm test`           | Run unit tests                                                                      |
 
 ## Architecture
 

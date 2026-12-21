@@ -1,8 +1,11 @@
 import { Routes } from '@angular/router';
+import { WeedGuidePage } from './pages/weed-guide-page';
+import { WeedDetailPage } from './pages/weed-detail-page';
 import { WeedsApi } from './data/weeds.api';
 import { WeedsStore } from './state/weeds.store';
 
-/** Weed guide routes, lazy-loaded; the store keeps the search while moving list ↔ detail. */
+/** Weed guide routes; the store keeps the search while moving list ↔ detail. */
+// PERF-BASELINE: eager routes (pages imported statically)
 export const WEEDS_ROUTES: Routes = [
   {
     path: '',
@@ -10,11 +13,11 @@ export const WEEDS_ROUTES: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./pages/weed-guide-page').then((m) => m.WeedGuidePage),
+        component: WeedGuidePage,
       },
       {
         path: ':id',
-        loadComponent: () => import('./pages/weed-detail-page').then((m) => m.WeedDetailPage),
+        component: WeedDetailPage,
       },
     ],
   },
