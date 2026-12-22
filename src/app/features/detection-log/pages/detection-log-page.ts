@@ -1,11 +1,25 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import {
+  CdkFixedSizeVirtualScroll,
+  CdkVirtualForOf,
+  CdkVirtualScrollViewport,
+} from '@angular/cdk/scrolling';
 import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { DetectionLogStore } from '../state/detection-log.store';
-import { LogSortKey } from '../state/log-rows';
+import { LogRow as Row, LogSortKey } from '../state/log-rows';
 import { LogFilters } from '../components/log-filters';
-import { LogRow } from '../components/log-row';
+import { LogRow, ROW_HEIGHT } from '../components/log-row';
 import { BarChart } from '../../../shared/ui/bar-chart';
 import { Spinner } from '../../../shared/ui/spinner';
 import { ErrorMessage } from '../../../shared/ui/error-message';
@@ -13,8 +27,7 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
 /**
  * Container: every species the model found on every scan, as one searchable table.
  *
- * Built for the performance assignment: the remaining PERF-BASELINE comments mark what is
- * still slow on purpose and is fixed in the following optimisation commits.
+ * The table is virtualised: of ~5000 rows only the ~30 around the visible part are rendered.
  */
 @Component({
   selector: 'app-detection-log-page',
@@ -27,6 +40,9 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
     MatCardTitle,
     MatCardContent,
     MatIcon,
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf,
     LogFilters,
     LogRow,
     BarChart,
@@ -49,6 +65,19 @@ export class DetectionLogPage implements OnInit {
     { key: 'density', label: 'Density, plants/m²' },
     { key: null, label: 'Status' },
   ];
+
+  protected readonly rowHeight = ROW_HEIGHT;
+  protected readonly trackById = (_: number, row: Row) => row.id;
+
+  private readonly viewport = viewChild(CdkVirtualScrollViewport);
+
+  constructor() {
+    // A new search, filter or sort shows its first rows, not the middle of the old scroll.
+    effect(() => {
+      this.store.visibleRows();
+      untracked(() => this.viewport()?.scrollToIndex(0));
+    });
+  }
 
   ngOnInit(): void {
     this.store.load();

@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
+import { vi } from 'vitest';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { DetectionLogPage } from './detection-log-page';
 import { DetectionLogStore, SEARCH_DEBOUNCE_MS } from '../state/detection-log.store';
 import { DetectionLogApi } from '../data/detection-log.api';
@@ -8,6 +10,11 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { LogSource } from '../state/log-rows';
 
 describe('DetectionLogPage', () => {
+  // jsdom has no layout and no Element.scrollTo, which the virtual scroll viewport calls.
+  beforeAll(() => {
+    Element.prototype.scrollTo ??= () => undefined;
+  });
+
   const source: LogSource = {
     fields: [{ id: 'f1', name: 'North', crop: 'wheat', areaHa: 100, ownerId: 'u2' }],
     weeds: [
@@ -46,12 +53,25 @@ describe('DetectionLogPage', () => {
     ],
   };
 
-  async function render() {
+  /** One species on each of `n` scans: a table taller than any screen. */
+  const manyRows = (n: number): LogSource => ({
+    ...source,
+    detections: Array.from({ length: n }, (_, i) => ({
+      id: `m${i}`,
+      fieldId: 'f1',
+      detectedAt: new Date(Date.UTC(2026, 5, 1, 0, i)).toISOString(),
+      modelVersion: 'v1',
+      verified: true,
+      weeds: [{ weedId: 'oat', confidence: 0.9, density: 1 }],
+    })),
+  });
+
+  async function render(data: LogSource = source) {
     TestBed.configureTestingModule({
       imports: [DetectionLogPage],
       providers: [
         DetectionLogStore,
-        { provide: DetectionLogApi, useValue: { load: () => of(source) } },
+        { provide: DetectionLogApi, useValue: { load: () => of(data) } },
         {
           provide: AuthService,
           useValue: { isAgronomist: signal(true), currentUser: signal({ id: 'u1' }) },
@@ -114,6 +134,32 @@ describe('DetectionLogPage', () => {
     await update();
     expect(row.classList).not.toContain('highlighted');
     expect(el.querySelector('.details')).toBeNull();
+  });
+
+  describe('with thousands of rows', () => {
+    it('renders only the rows near the visible part of the table', async () => {
+      const { el } = await render(manyRows(2000));
+      const rendered = el.querySelectorAll('app-log-row').length;
+      expect(rendered).toBeGreaterThan(0);
+      expect(rendered).toBeLessThan(60);
+    });
+
+    it('tells screen readers the full size of the table and each row position', async () => {
+      const { el } = await render(manyRows(2000));
+      // the header is row 1, data rows start at 2
+      expect(el.querySelector('[role="table"]')!.getAttribute('aria-rowcount')).toBe('2001');
+      expect(el.querySelector('app-log-row')!.getAttribute('aria-rowindex')).toBe('2');
+    });
+
+    it('scrolls back to the top when the sort changes', async () => {
+      const scrollTo = vi.spyOn(CdkVirtualScrollViewport.prototype, 'scrollToIndex');
+      const { el, update } = await render(manyRows(2000));
+      scrollTo.mockClear();
+      el.querySelector<HTMLButtonElement>('button.sortable')!.click();
+      await update();
+      expect(scrollTo).toHaveBeenCalledWith(0);
+      scrollTo.mockRestore();
+    });
   });
 
   it('sorts by density when the column header is clicked', async () => {

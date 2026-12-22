@@ -3,6 +3,9 @@ import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { MatIcon } from '@angular/material/icon';
 import { LogRow as Row } from '../state/log-rows';
 
+/** Row height in px; the virtual scroll relies on every row having exactly this height. */
+export const ROW_HEIGHT = 48;
+
 /** Density (plants/m²) that fills the whole bar; higher values are capped. */
 const MAX_DENSITY = 40;
 
@@ -15,6 +18,7 @@ const MAX_DENSITY = 40;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'row',
+    '[style.height.px]': 'rowHeight',
     '[class.highlighted]': 'highlighted()',
     '(mouseenter)': 'hovered.emit(row().id)',
     '(mouseleave)': 'hovered.emit(null)',
@@ -46,6 +50,8 @@ export class LogRow {
   readonly row = input.required<Row>();
   readonly highlighted = input(false);
   readonly hovered = output<string | null>();
+
+  protected readonly rowHeight = ROW_HEIGHT;
 
   protected readonly lowConfidence = computed(() => this.row().confidence < 0.75);
   protected readonly barWidth = computed(() =>

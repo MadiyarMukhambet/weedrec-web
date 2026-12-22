@@ -37,7 +37,12 @@
           >
         </div>
 
-        <div class="table" role="table" aria-label="Detection log">
+        <div
+          class="table"
+          role="table"
+          aria-label="Detection log"
+          [attr.aria-rowcount]="store.visibleRows().length + 1"
+        >
           <div class="header" role="row">
             @for (c of columns; track c.label) {
               @if (c.key) {
@@ -58,18 +63,26 @@
             }
           </div>
 
-          <!-- PERF-BASELINE: all rows are rendered at once -->
-          <div class="scroll">
-            @for (row of store.visibleRows(); track row.id) {
+          @if (store.visibleRows().length) {
+            <!-- Only the rows in view (plus a small buffer) exist in the DOM; the viewport
+                 swaps them while scrolling. Every row is exactly ROW_HEIGHT px tall. -->
+            <cdk-virtual-scroll-viewport
+              class="scroll"
+              [itemSize]="rowHeight"
+              minBufferPx="480"
+              maxBufferPx="960"
+            >
               <app-log-row
+                *cdkVirtualFor="let row of store.visibleRows(); trackBy: trackById; let i = index"
                 [row]="row"
                 [highlighted]="row.id === store.highlightedId()"
+                [attr.aria-rowindex]="i + 2"
                 (hovered)="store.highlight($event)"
               />
-            } @empty {
-              <p class="empty">No detections match the filters.</p>
-            }
-          </div>
+            </cdk-virtual-scroll-viewport>
+          } @else {
+            <p class="empty">No detections match the filters.</p>
+          }
         </div>
       </div>
 

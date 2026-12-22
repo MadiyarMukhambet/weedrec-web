@@ -65,8 +65,8 @@
   }
 }
 .scroll {
+  display: block;
   height: 70vh;
-  overflow: auto;
 }
 .empty,
 .muted {
