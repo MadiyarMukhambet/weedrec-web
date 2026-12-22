@@ -26,7 +26,7 @@ import { LogQuery } from '../state/log-rows';
     <mat-form-field class="search" subscriptSizing="dynamic">
       <mat-label>Search species or field</mat-label>
       <mat-icon matPrefix>search</mat-icon>
-      <!-- PERF-BASELINE: the query changes on every keystroke -->
+      <!-- Every keystroke updates the box at once; the store filters the table after a pause. -->
       <input
         matInput
         [value]="query().text"

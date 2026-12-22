@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { DetectionLogPage } from './detection-log-page';
-import { DetectionLogStore } from '../state/detection-log.store';
+import { DetectionLogStore, SEARCH_DEBOUNCE_MS } from '../state/detection-log.store';
 import { DetectionLogApi } from '../data/detection-log.api';
 import { AuthService } from '../../../core/auth/auth.service';
 import { LogSource } from '../state/log-rows';
@@ -66,7 +66,13 @@ describe('DetectionLogPage', () => {
       fixture.detectChanges();
       await fixture.whenStable();
     };
-    return { el, store, update };
+    /** The search filters the table only after a pause in typing. */
+    const afterTyping = async () => {
+      await update(); // the keystroke's own change detection starts the debounce timer
+      await new Promise((resolve) => setTimeout(resolve, SEARCH_DEBOUNCE_MS));
+      await update();
+    };
+    return { el, store, update, afterTyping };
   }
 
   const rowTexts = (el: HTMLElement) =>
@@ -80,17 +86,17 @@ describe('DetectionLogPage', () => {
   });
 
   it('filters rows by the search text', async () => {
-    const { el, store, update } = await render();
+    const { el, store, afterTyping } = await render();
     store.setText('ghost');
-    await update();
+    await afterTyping();
     expect(rowTexts(el).length).toBe(1);
     expect(el.querySelector('.summary')!.textContent).toContain('1 rows');
   });
 
   it('shows a message when nothing matches', async () => {
-    const { el, store, update } = await render();
+    const { el, store, afterTyping } = await render();
     store.setText('no such weed');
-    await update();
+    await afterTyping();
     expect(rowTexts(el).length).toBe(0);
     expect(el.textContent).toContain('No detections match the filters.');
     expect(el.querySelector('.summary')!.textContent).toContain('0% avg confidence');

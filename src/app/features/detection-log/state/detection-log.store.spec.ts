@@ -165,7 +165,9 @@ describe('DetectionLogStore', () => {
     it('filters and sorts the visible rows from the query', async () => {
       const store = await loaded();
       store.setText('wild');
-      expect(store.visibleRows().map((r) => r.id)).toEqual(['d2:oat', 'd1:oat']);
+      await vi.waitFor(() =>
+        expect(store.visibleRows().map((r) => r.id)).toEqual(['d2:oat', 'd1:oat']),
+      );
     });
 
     it('summarises exactly the visible rows', async () => {
@@ -189,6 +191,35 @@ describe('DetectionLogStore', () => {
       expect(store.hoveredRow()?.weedName).toBe('Creeping thistle');
       store.highlight(null);
       expect(store.hoveredRow()).toBeNull();
+    });
+
+    describe('search debounce', () => {
+      beforeEach(() => vi.useFakeTimers());
+      afterEach(() => vi.useRealTimers());
+
+      it('shows the typed text at once but filters only after a 250 ms pause', async () => {
+        const store = await loaded();
+        const all = store.visibleRows();
+        for (const text of ['o', 'oa', 'oat']) {
+          store.setText(text);
+          TestBed.tick();
+          await vi.advanceTimersByTimeAsync(100);
+        }
+        expect(store.query().text).toBe('oat');
+        expect(store.visibleRows()).toBe(all); // not recalculated while typing
+
+        await vi.advanceTimersByTimeAsync(149);
+        expect(store.visibleRows()).toBe(all);
+
+        await vi.advanceTimersByTimeAsync(1);
+        expect(store.visibleRows().map((r) => r.id)).toEqual(['d2:oat', 'd1:oat']);
+      });
+
+      it('applies filters other than the text without waiting', async () => {
+        const store = await loaded();
+        store.setFilter({ onlyUnverified: true });
+        expect(store.visibleRows().map((r) => r.id)).toEqual(['d2:oat']);
+      });
     });
 
     it('lists fields and species by name for the filters', async () => {
