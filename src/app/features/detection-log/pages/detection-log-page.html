@@ -119,7 +119,13 @@
         <mat-card appearance="outlined">
           <mat-card-header><mat-card-title>Top species</mat-card-title></mat-card-header>
           <mat-card-content>
-            <app-bar-chart [items]="store.topSpecies()" />
+            <!-- Below the hover panel (below the table on narrow screens): its code and first
+                 render wait until the card is about to be seen; prefetched when the page is idle. -->
+            @defer (on viewport; prefetch on idle) {
+              <app-bar-chart [items]="store.topSpecies()" />
+            } @placeholder {
+              <div class="chart-placeholder" aria-hidden="true"></div>
+            }
           </mat-card-content>
         </mat-card>
       </aside>

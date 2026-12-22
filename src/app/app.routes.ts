@@ -1,55 +1,50 @@
 import { Routes } from '@angular/router';
 import { agronomistGuard, authGuard, guestGuard } from './core/auth/auth.guard';
-// PERF-BASELINE: eager routes. Every page is imported statically, so the whole app
-// (all features, all Material components they use) ends up in the initial bundle.
-import { LoginPage } from './features/auth/pages/login-page';
-import { Shell } from './core/layout/shell';
-import { DashboardPage } from './features/dashboard/pages/dashboard-page';
-import { ProfilePage } from './features/auth/pages/profile-page';
-import { UsersPage } from './features/auth/pages/users-page';
-import { WEEDS_ROUTES } from './features/weeds/weeds.routes';
-import { FIELDS_ROUTES } from './features/fields/fields.routes';
-import { DETECTION_LOG_ROUTES } from './features/detection-log/detection-log.routes';
 
 export const routes: Routes = [
   // Login page is rendered without the shell (no toolbar or sidenav)
   {
     path: 'login',
     canActivate: [guestGuard],
-    component: LoginPage,
+    loadComponent: () => import('./features/auth/pages/login-page').then((m) => m.LoginPage),
   },
 
   // Everything else lives inside the Shell and requires a signed-in user
   {
     path: '',
-    component: Shell,
+    loadComponent: () => import('./core/layout/shell').then((m) => m.Shell),
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        component: DashboardPage,
+        loadComponent: () =>
+          import('./features/dashboard/pages/dashboard-page').then((m) => m.DashboardPage),
       },
       {
         path: 'profile',
-        component: ProfilePage,
+        loadComponent: () =>
+          import('./features/auth/pages/profile-page').then((m) => m.ProfilePage),
       },
       {
         path: 'users',
         canActivate: [agronomistGuard],
-        component: UsersPage,
+        loadComponent: () => import('./features/auth/pages/users-page').then((m) => m.UsersPage),
       },
       {
         path: 'weeds',
-        children: WEEDS_ROUTES,
+        loadChildren: () => import('./features/weeds/weeds.routes').then((m) => m.WEEDS_ROUTES),
       },
       {
         path: 'fields',
-        children: FIELDS_ROUTES,
+        loadChildren: () => import('./features/fields/fields.routes').then((m) => m.FIELDS_ROUTES),
       },
       {
         path: 'log',
-        children: DETECTION_LOG_ROUTES,
+        loadChildren: () =>
+          import('./features/detection-log/detection-log.routes').then(
+            (m) => m.DETECTION_LOG_ROUTES,
+          ),
       },
     ],
   },

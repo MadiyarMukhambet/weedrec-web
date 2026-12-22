@@ -90,3 +90,8 @@
     margin: 0;
   }
 }
+/* Height of the 8-bar chart (8 rows × 20px line + 7 gaps × 12px), so nothing jumps when it
+   appears (no layout shift). */
+.chart-placeholder {
+  height: 244px;
+}

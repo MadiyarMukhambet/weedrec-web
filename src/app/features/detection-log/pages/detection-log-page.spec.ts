@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -92,7 +92,7 @@ describe('DetectionLogPage', () => {
       await new Promise((resolve) => setTimeout(resolve, SEARCH_DEBOUNCE_MS));
       await update();
     };
-    return { el, store, update, afterTyping };
+    return { el, store, update, afterTyping, fixture };
   }
 
   const rowTexts = (el: HTMLElement) =>
@@ -134,6 +134,17 @@ describe('DetectionLogPage', () => {
     await update();
     expect(row.classList).not.toContain('highlighted');
     expect(el.querySelector('.details')).toBeNull();
+  });
+
+  it('loads the Top species chart only when its card scrolls into view', async () => {
+    const { el, fixture } = await render();
+    expect(el.querySelector('.chart-placeholder')).not.toBeNull();
+    expect(el.querySelector('app-bar-chart')).toBeNull();
+
+    const [chart] = await fixture.getDeferBlocks();
+    await chart.render(DeferBlockState.Complete);
+    expect(el.querySelector('app-bar-chart')).not.toBeNull();
+    expect(el.querySelector('.chart-placeholder')).toBeNull();
   });
 
   describe('with thousands of rows', () => {
