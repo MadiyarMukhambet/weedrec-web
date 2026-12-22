@@ -102,6 +102,20 @@ describe('DetectionLogPage', () => {
     expect(el.querySelector('.summary')!.textContent).toContain('0% avg confidence');
   });
 
+  it('highlights the hovered row and shows it in the side panel', async () => {
+    const { el, update } = await render();
+    const row = el.querySelectorAll('app-log-row')[0];
+    row.dispatchEvent(new MouseEvent('mouseenter'));
+    await update();
+    expect(row.classList).toContain('highlighted');
+    expect(el.querySelector('.details')!.textContent).toContain('Wild oat');
+
+    row.dispatchEvent(new MouseEvent('mouseleave'));
+    await update();
+    expect(row.classList).not.toContain('highlighted');
+    expect(el.querySelector('.details')).toBeNull();
+  });
+
   it('sorts by density when the column header is clicked', async () => {
     const { el, update } = await render();
     const header = [...el.querySelectorAll<HTMLButtonElement>('button.sortable')].find((b) =>

@@ -13,8 +13,8 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
 /**
  * Container: every species the model found on every scan, as one searchable table.
  *
- * This is the BASELINE version for the performance assignment: the anti-patterns marked
- * PERF-BASELINE are intentional and are removed one by one in the optimisation commits.
+ * Built for the performance assignment: the remaining PERF-BASELINE comments mark what is
+ * still slow on purpose and is fixed in the following optimisation commits.
  */
 @Component({
   selector: 'app-detection-log-page',
@@ -33,8 +33,8 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
     Spinner,
     ErrorMessage,
   ],
-  // PERF-BASELINE: checked on every change detection pass of the whole app
-  changeDetection: ChangeDetectionStrategy.Eager,
+  // Checked only when a signal its template reads changes (see the store).
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detection-log-page.html',
   styleUrl: './detection-log-page.scss',
 })

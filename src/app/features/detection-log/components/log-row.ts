@@ -10,8 +10,9 @@ const MAX_DENSITY = 40;
 @Component({
   selector: 'app-log-row',
   imports: [DatePipe, DecimalPipe, PercentPipe, MatIcon],
-  // PERF-BASELINE: checked on every change detection pass of the whole app
-  changeDetection: ChangeDetectionStrategy.Eager,
+  // Checked only when its inputs change or a signal it reads changes: hovering one row
+  // re-checks that row and the old one, not all ~5000.
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'row',
     '[class.highlighted]': 'highlighted()',
