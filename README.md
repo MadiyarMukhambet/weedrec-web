@@ -14,13 +14,14 @@ asynchronous state management against a REST API.
 
 ## Features
 
-| Feature                  | What it does                                                                                                                                                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Auth & users**         | Login with validation, route guards, session kept across reloads; profile page; two roles; the Users page is available to agronomists only (`agronomistGuard`)                                                              |
-| **Fields**               | Field list with the infestation level from the latest scan; scan history (species, model confidence, density); agronomist verification; treatment recommendations; treatment kanban with due dates and overdue highlighting |
-| **Weed guide**           | Catalogue of the 12 species the model recognises: identification features, economic threshold, control methods; search by name or by visible feature, type filter                                                           |
-| **Dashboard**            | KPIs (fields, scans to verify, average density, high-infestation fields, overdue treatments), infestation by field, most widespread species, treatment deadlines, recent activity                                           |
-| **Notifications** (core) | Personal notifications: the farmer is told when the agronomist plans a treatment, the agronomist is told when it is completed                                                                                               |
+| Feature                  | What it does                                                                                                                                                                                                                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Auth & users**         | Login with validation, route guards, session kept across reloads; profile page; two roles; the Users page is available to agronomists only (`agronomistGuard`)                                                                                                  |
+| **Fields**               | Field list with the infestation level from the latest scan; scan history (species, model confidence, density); agronomist verification; treatment recommendations; treatment kanban with due dates and overdue highlighting                                     |
+| **Weed guide**           | Catalogue of the 12 species the model recognises: identification features, economic threshold, control methods; search by name or by visible feature, type filter                                                                                               |
+| **Dashboard**            | KPIs (fields, scans to verify, average density, high-infestation fields, overdue treatments), infestation by field, most widespread species, treatment deadlines, recent activity                                                                               |
+| **Detection log**        | Every species the model found on every scan in one table (~5,000 rows): search, field/species/threshold/verification filters, sorting, summary, hovered-row details, top species chart. The page used for the performance work, see [Performance](#performance) |
+| **Notifications** (core) | Personal notifications: the farmer is told when the agronomist plans a treatment, the agronomist is told when it is completed                                                                                                                                   |
 
 ### Roles
 
@@ -92,7 +93,7 @@ Demo accounts:
 src/app/
 ├── core/        # app-wide singletons: auth, interceptors, notifications, layout
 ├── shared/      # stateless building blocks: models, UI presenters, domain utilities
-└── features/    # independent, lazy-loaded modules: auth, fields, weeds, dashboard
+└── features/    # independent, lazy-loaded modules: auth, fields, weeds, dashboard, detection-log
 ```
 
 Inside each feature: `data/` (HTTP) → `state/` (store with signals) → `pages/` (containers) → `components/` (presenters).
@@ -100,6 +101,26 @@ Features never import each other; they communicate through core services.
 
 See **[docs/architecture.md](docs/architecture.md)** for the architecture diagrams, DI levels,
 state management flow and the full project structure description.
+
+## Performance
+
+The **Detection log** was profiled and optimized for Assignment 2: computed signals, debounced search,
+OnPush change detection, CDK virtual scroll, lazy routes and `@defer`. Measured at CPU 4× slowdown,
+median of 3 runs:
+
+| Metric                    | Before (`v2-baseline`) | After (`v2-optimized`) |
+| ------------------------- | ---------------------- | ---------------------- |
+| Lighthouse Performance    | 66                     | 100                    |
+| Search, INP               | 986 ms                 | 23 ms                  |
+| Sort, INP                 | 2,571 ms               | 67 ms                  |
+| DOM nodes                 | 96,170                 | 1,608                  |
+| Initial bundle (transfer) | 222 kB                 | 95 kB                  |
+
+Both versions are tagged: [`v2-baseline`](https://github.com/MadiyarMukhambet/weedrec-web/tree/v2-baseline)
+and [`v2-optimized`](https://github.com/MadiyarMukhambet/weedrec-web/tree/v2-optimized); each
+optimization is its own commit between them. Method, full results, screenshots and trade-offs:
+**[docs/performance.md](docs/performance.md)**. To measure yourself, run `npm run api:reset` and
+`npm run serve:prod`.
 
 ## Mock data
 
