@@ -70,7 +70,6 @@ describe('DetectionLogPage', () => {
     TestBed.configureTestingModule({
       imports: [DetectionLogPage],
       providers: [
-        DetectionLogStore,
         { provide: DetectionLogApi, useValue: { load: () => of(data) } },
         {
           provide: AuthService,
@@ -81,7 +80,7 @@ describe('DetectionLogPage', () => {
     const fixture = TestBed.createComponent(DetectionLogPage);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    const store = TestBed.inject(DetectionLogStore);
+    const store = fixture.debugElement.injector.get(DetectionLogStore);
     const update = async () => {
       fixture.detectChanges();
       await fixture.whenStable();

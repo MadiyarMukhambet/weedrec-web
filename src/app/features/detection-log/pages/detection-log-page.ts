@@ -49,6 +49,8 @@ import { ErrorMessage } from '../../../shared/ui/error-message';
     Spinner,
     ErrorMessage,
   ],
+  // The store dies with the page: the next visit (or the next user) starts with a fresh query.
+  providers: [DetectionLogStore],
   // Checked only when a signal its template reads changes (see the store).
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './detection-log-page.html',

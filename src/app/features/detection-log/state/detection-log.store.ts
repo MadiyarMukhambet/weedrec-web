@@ -26,7 +26,7 @@ const sameFields = (a: LogQuery, b: LogQuery) =>
 
 /**
  * State of the detection log: the loaded data, the current query and the hovered row.
- * Provided at the feature route level, so the query survives only while the user is in /log.
+ * Provided by DetectionLogPage, so every visit to /log starts with a fresh query.
  */
 @Injectable()
 export class DetectionLogStore {

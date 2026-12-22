@@ -86,13 +86,13 @@ scenarios it can affect, and the optimized version in all of them.
 
 ## 4. Techniques and their effect
 
-| Step | Technique                                                                                            | Main effect                                        |
-| ---- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| 1    | **Computed signals** in the store instead of template methods; `Map` lookups instead of `Array.find` | S2 INP −12%; S3 unchanged                          |
-| 2    | **Debounced search** (`debounced()`, 250 ms): the box shows each keystroke, the table filters once   | S2 INP 864 → 386 ms                                |
-| 3    | **OnPush** change detection for the page and its components                                          | components per hover cycle 10,054 → 28             |
-| 4    | **Virtual scroll** (CDK, fixed 48 px rows): only rows near the viewport exist in the DOM             | INP S2 386 → 22 ms, S3 2571 → 54 ms; DOM −98%      |
-| 5    | **Lazy routes** (`loadComponent` / `loadChildren`) and **`@defer`** for the Top species chart        | initial bundle −67%; Lighthouse 66 → 100, TBT −96% |
+| Step | Technique                                                                                            | Main effect                                   |
+| ---- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1    | **Computed signals** in the store instead of template methods; `Map` lookups instead of `Array.find` | S2 INP −12%; S3 unchanged                     |
+| 2    | **Debounced search** (`debounced()`, 250 ms): the box shows each keystroke, the table filters once   | S2 INP 864 → 386 ms                           |
+| 3    | **OnPush** change detection for the page and its components                                          | components per hover cycle 10,054 → 28        |
+| 4    | **Virtual scroll** (CDK, fixed 48 px rows): only rows near the viewport exist in the DOM             | INP S2 386 → 22 ms, S3 2571 → 54 ms; DOM −98% |
+| 5    | **Lazy routes** (`loadComponent` / `loadChildren`) and **`@defer`** for the Top species chart        | initial bundle −67% (raw), 35 lazy chunks     |
 
 **Greatest impact: virtual scroll.** The profile showed that the cost was not in JavaScript but in the
 browser's style and layout work for ~50,000 elements: sorting 5,010 rows in JS takes a few
@@ -105,8 +105,14 @@ scrolling at once.
 until virtual scroll: the page template still evaluated a binding for each of the 5,010 rows in the
 `@for` loop. The two techniques work together.
 
-**Lazy loading** is what moved the load metrics: the initial bundle no longer contains every page, so
-the main thread is blocked for 75 ms instead of ~2 s.
+**Load metrics (S1)** were measured only for the baseline and the final version, so the gain
+(Lighthouse 66 → 100, TBT 1,968 → 75 ms) belongs to virtual scroll and lazy loading together; how
+it splits between them was not measured. Most of it is likely virtual scroll: Lighthouse counted
+563 DOM elements instead of 50,332. Lazy loading is shown directly only by the bundle rows.
+
+The per-step columns show each technique's effect in the order it was applied. In another order the
+shares would differ: computed signals added after virtual scroll, for example, would save a larger
+part of a much smaller total.
 
 ## 5. Trade-offs
 
